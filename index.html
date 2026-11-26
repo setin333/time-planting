@@ -893,7 +893,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.4.1 · 2026.11.17</span>
+          <span class="app-version">나의 공부 정원 v2.4.2 · 2026.11.27</span>
         </p>
       </aside>
 
@@ -1086,9 +1086,9 @@ const WATER_RULES = {
   default: base => Math.max(ITEMS.water.min, Math.round(base * ITEMS.water.rate))
 };
 const BONUS_RATE = 0.5, JACKPOT_P = 0.08, JACKPOT_RATE = 1.5;
-/* 희귀 식물 — 수확할 때 5% 확률. 색이 바뀐 모습 + 반짝임 표시 (코인은 같고, 모으는 재미용)
+/* 희귀 식물 — 수확할 때 10% 확률. 색이 바뀐 모습 + 반짝임 표시 (코인은 같고, 모으는 재미용)
    swap: 그림 속 색(또는 속성)을 [원래, 희귀] 순서로 바꿈 */
-const RARE_P = 0.05;
+const RARE_P = 0.10;
 const RARE = {
   primrose:  { name:'분홍 달맞이꽃', color:'#f0a5c0', swap:[['#fde98a','#fbd3e0'], ['#ebc548','#e59ab6'], ['#f8d64e','#f5b3cb'], ['#e3b331','#d27ea0'], ['#fff8d2','#fff0f6']] },
   nemophila: { name:'분홍별꽃', color:'#ef9fc3', swap:[['#86b2ef','#ef9fc3'], ['#b8d3f8','#f9d2e3'], ['#9bbff2','#f3b5d0']] },
@@ -3057,7 +3057,7 @@ function dexStarBtn(t, e, rv, big) {
 }
 function toggleDexRare(t) {
   const e = dexStats()[t];
-  if (!e.rare) { toast('희귀 모습 미발견 · 다 키우면 5% 확률로 피어나요'); return; }
+  if (!e.rare) { toast(`희귀 모습 미발견 · 다 키우면 ${Math.round(RARE_P * 100)}% 확률로 피어나요`); return; }
   const rv = !dexRareView.has(t);
   if (rv) dexRareView.add(t); else dexRareView.delete(t);
   document.querySelectorAll(`[data-dex="${t}"], #dexFlip[data-type="${t}"]`).forEach(el => el.classList.toggle('show-rare', rv));
