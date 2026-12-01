@@ -536,6 +536,24 @@ function audio() {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
   catch (e) { return null; }
 }
+/* 진짜 고양이 소리 (meow.mp3, freesound.org ayana225 'mew' · CC0). 못 불러오면 합성 소리로 */
+let MEOW_BUF = null, meowLoading = null;
+function loadMeow() {
+  const a = audio(); if (!a || MEOW_BUF || meowLoading) return meowLoading;
+  meowLoading = fetch('meow.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => a.decodeAudioData(b, ok, no))).then(buf => { MEOW_BUF = buf; })
+    .catch(() => { meowLoading = null; MEOW_BUF = false; });
+  return meowLoading;
+}
+function meowReal() {
+  const a = audio(); if (!a) return;
+  if (MEOW_BUF) {
+    const s = a.createBufferSource(); s.buffer = MEOW_BUF;
+    s.playbackRate.value = 0.94 + Math.random() * 0.14;   // 매번 살짝 다르게
+    s.connect(a.destination); s.start();
+  } else if (MEOW_BUF === false) meow();
+  else (loadMeow() || Promise.resolve()).then(() => MEOW_BUF ? meowReal() : meow());
+}
 function meow() {
   // 목소리(톱니파+숨소리)를 '므-이-아-오-우' 입모양(포먼트)으로 걸러서 만든 야옹 소리
   const a = audio(); if (!a) return;
@@ -619,7 +637,7 @@ function fishClick(f) {
   popAt(cx + 24, r.top + 4, ':)', 'say');
 }
 function catClick(cat) {
-  meow();
+  meowReal();
   cat.classList.remove('hop'); void cat.offsetWidth; cat.classList.add('hop');
   const r = cat.getBoundingClientRect(), faces = ['😸', '😹', '😺', '😻'];
   popAt(r.left + r.width / 2, r.top - 6, faces[Math.floor(Math.random() * faces.length)]);
@@ -675,6 +693,7 @@ function celebrateGoal() {
   }, 900);
 }
 window.celebrateGoal = celebrateGoal;
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => loadMeow(), { once: true }));
 
 function render() {
   const today = todayKey();
