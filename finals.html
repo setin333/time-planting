@@ -103,15 +103,14 @@ small{font-size:12.5px}
 .subj-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink-2)}
 .subj-foot .tl{font-weight:500;color:#436a44}
 .subj-foot .ok{color:#436a44;font-weight:500}
-.reads{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
-.reads .lb{font-size:13px;color:var(--ink-2);margin-right:2px}
-.rd{width:30px;height:30px;border-radius:50%;border:2px solid var(--line-d);background:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:0;transition:transform .15s}
-.rd:hover{transform:scale(1.08)}
-.rd.req{border-color:#e0574f}
-.rd.on{background:var(--c);border-color:var(--c);color:#fff}
-.rd.on.req{border-color:#e0574f;box-shadow:inset 0 0 0 1.5px #fff}
-.reads .rs{font-size:12.5px;color:var(--muted);margin-left:4px}
-.reads .rs.ok{color:#436a44;font-weight:500}
+.reads{display:flex;align-items:center;gap:1px;margin-top:8px}
+.reads .lb{font-size:12.5px;color:var(--muted);margin-left:6px}
+.rd{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center}
+.rd i{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line-d);background:#fff;transition:transform .15s}
+.rd:hover i{transform:scale(1.15)}
+.rd.req i{border-color:#e0574f}
+.rd.on i{background:var(--c);border-color:var(--c)}
+.rd.on.req i{border-color:#e0574f}
 .subj.ended{opacity:.55;cursor:pointer;padding:9px 14px}
 .subj.ended .subj-head{margin-bottom:0}
 .subj.ended.open{opacity:.8}
@@ -658,10 +657,8 @@ function renderSubjects(st) {
   $('#subjList').innerHTML = order.map(s => {
     const x = st[s.id], pct = Math.round(x.total / x.baseM * 100);
     const rd = S.meta.reads[s.id];
-    const rc = readCount(rd);
-    const rmsg = rc >= READ_REQ ? `<span class="rs ok">${rc}회독 ✓${rc === READ_REQ ? ' 필수 완료' : ''}</span>` : `<span class="rs">필수 ${READ_REQ}회독까지 ${READ_REQ - rc}번</span>`;
-    const reads = `<div class="reads"><span class="lb">회독</span>${Array.from({ length: READ_MAX }, (_, i) => i + 1).map(n =>
-      `<button type="button" class="rd${n <= READ_REQ ? ' req' : ''}${rd[n] ? ' on' : ''}" data-read="${s.id}:${n}" aria-pressed="${!!rd[n]}" title="${n}회독${n <= READ_REQ ? ' (필수)' : ''}${rd[n] ? ' · ' + fmtDate(rd[n]) : ''}">${n}</button>`).join('')}${rmsg}</div>`;
+    const reads = `<div class="reads">${Array.from({ length: READ_MAX }, (_, i) => i + 1).map(n =>
+      `<button type="button" class="rd${n <= READ_REQ ? ' req' : ''}${rd[n] ? ' on' : ''}" data-read="${s.id}:${n}" aria-pressed="${!!rd[n]}" title="${n}회독${rd[n] ? ' · ' + fmtDate(rd[n]) : ''}"><i></i></button>`).join('')}<span class="lb">회독 수</span></div>`;
     const amt = `<span class="amt"><b>${fmt(x.total)}</b> / ${fmt(x.baseM)}</span>`;
     if (x.ended) {
       const open = !!S.ui.open[s.id];
@@ -826,7 +823,7 @@ document.addEventListener('click', e => {
     const to = n === cur ? n - 1 : n;
     for (let i = 1; i <= READ_MAX; i++) r[i] = i <= to ? (r[i] || todayKey()) : null;
     commitMeta();
-    if (to > cur) toast(`${SUB[id].name} ${to}회독 완료!${to === READ_REQ ? ' 필수 회독 끝!' : ''}`);
+    if (to > cur) toast(`${SUB[id].name} ${to}회독 완료!`);
     return; }
   const tog = t.closest('[data-toggle]'); if (tog) { const id = tog.dataset.toggle; S.ui.open[id] = !S.ui.open[id]; saveUI(); render(); return; }
   const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; renderLogs(); const f = document.querySelector('[data-editform] input'); if (f) f.focus(); return; }
