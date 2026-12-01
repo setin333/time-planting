@@ -58,8 +58,29 @@ small{font-size:12.5px}
 .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px}
 .bar i.bonus{background:var(--bonus);border-radius:0 99px 99px 0}
 .bar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(61,58,50,.35)}
-.bar-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;position:relative;height:16px}
-.bar-scale em{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+.race{margin-top:4px}
+.lane{position:relative;height:52px}
+.lane>div{position:absolute;bottom:-3px}
+.flag{transform:translateX(-3px);z-index:1}
+.flag svg{width:22px;height:30px;display:block}
+.flag .tag{position:absolute;bottom:31px;left:3px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--ink-2);background:#fff;border:1px solid var(--line-d);border-radius:99px;padding:0 7px}
+.fishy{right:-2px;bottom:1px}
+.fishy svg{width:28px;height:19px;display:block;animation:swim 1.6s ease-in-out infinite}
+.race.fish .fishy{opacity:0}
+.cat{transform:translateX(-50%);z-index:2;bottom:-1px;transition:left .8s ease}
+.cat svg{width:46px;height:30px;display:block;animation:bob .5s ease-in-out infinite}
+.cat .leg{transform-box:fill-box;transform-origin:50% 0}
+.cat .l1,.cat .l4{animation:legA .5s ease-in-out infinite}
+.cat .l2,.cat .l3{animation:legB .5s ease-in-out infinite}
+.cat .tail{transform-box:fill-box;transform-origin:100% 100%;animation:tail 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes legA{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-28deg)}}
+@keyframes legB{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes tail{50%{transform:rotate(-12deg)}}
+@keyframes swim{50%{transform:translateY(-2px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.cat svg,.cat .leg,.cat .tail,.fishy svg{animation:none}}
+.race-foot{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:5px}
+.race.goal .race-foot span:first-child{color:#436a44;font-weight:500}
 
 /* 과목 */
 .subj{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
@@ -77,12 +98,15 @@ small{font-size:12.5px}
 .subj-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink-2)}
 .subj-foot .tl{font-weight:500;color:#436a44}
 .subj-foot .ok{color:#436a44;font-weight:500}
-.reads{display:flex;gap:6px;margin-top:10px}
-.rd{display:flex;align-items:center;gap:6px;border:1px solid var(--line-d);background:#fff;border-radius:99px;padding:4px 12px 4px 5px;font-size:13px;color:var(--ink-2)}
-.rd .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-d);display:grid;place-items:center;font-size:11px;font-weight:700}
-.rd.on{background:var(--accent-l);border-color:#c9ddbb;color:#436a44;font-weight:500}
-.rd.on .ck{background:var(--c);border-color:var(--c);color:#fff}
-.rd small{color:var(--muted);font-weight:400;font-size:11.5px}
+.reads{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.reads .lb{font-size:13px;color:var(--ink-2);margin-right:2px}
+.rd{width:30px;height:30px;border-radius:50%;border:2px solid var(--line-d);background:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:0;transition:transform .15s}
+.rd:hover{transform:scale(1.08)}
+.rd.req{border-color:#e0574f}
+.rd.on{background:var(--c);border-color:var(--c);color:#fff}
+.rd.on.req{border-color:#e0574f;box-shadow:inset 0 0 0 1.5px #fff}
+.reads .rs{font-size:12.5px;color:var(--muted);margin-left:4px}
+.reads .rs.ok{color:#436a44;font-weight:500}
 .subj.ended{opacity:.55;cursor:pointer;padding:9px 14px}
 .subj.ended .subj-head{margin-bottom:0}
 .subj.ended.open{opacity:.8}
@@ -332,7 +356,8 @@ S.ui.open = S.ui.open || {};
 let pickedDate = null;   // null = 오늘
 let editing = null;      // 수정 중인 기록 id
 
-const META_V = 2;
+const META_V = 2, READ_MAX = 5, READ_REQ = 2;
+const readCount = r => { let c = 0; for (let n = 1; n <= READ_MAX; n++) if (r[n]) c = n; return c; };
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
   const targets = {};
@@ -348,7 +373,7 @@ function normMeta(m) {
     tasks = tasks.filter(t => t.id !== 't4').map(t => t.id === 't2' ? { ...t, due: '2026-12-06' } : t);
   }
   const reads = {};
-  for (const sb of SUBJECTS) { const r = (m.reads || {})[sb.id] || {}; reads[sb.id] = { 1: typeof r[1] === 'string' ? r[1] : null, 2: typeof r[2] === 'string' ? r[2] : null }; }
+  for (const sb of SUBJECTS) { const r = (m.reads || {})[sb.id] || {}; reads[sb.id] = {}; for (let n = 1; n <= READ_MAX; n++) reads[sb.id][n] = typeof r[n] === 'string' ? r[n] : null; }
   const out = { targets, tasks, reads, updatedAt: Number(m.updatedAt) || 0, v: META_V };
   if (v < META_V && Array.isArray(m.tasks)) Object.defineProperty(out, 'migrated', { value: true });
   return out;
@@ -411,6 +436,47 @@ function bar(total, baseM, maxM, color, big) {
   const a = Math.min(total, baseM) / scale * 100, b = Math.max(0, total - baseM) / scale * 100, mk = baseM / scale * 100;
   return `<div class="bar${big ? ' big' : ''}"><i style="width:${a}%;background:${color}"></i>${b ? `<i class="bonus" style="left:${a}%;width:${b}%"></i>` : ''}<s style="left:${mk}%"></s></div>`;
 }
+/* 고양이 달리기: 골인(목표) 깃발, 끝(최대)에는 물고기 */
+const CAT_SVG = `<svg viewBox="0 0 52 34" aria-hidden="true">
+  <path class="tail" d="M11 17 C4 15 2 8 5 3" fill="none" stroke="#e8914a" stroke-width="3.2" stroke-linecap="round"/>
+  <rect class="leg l1" x="13" y="20" width="3.4" height="10" rx="1.7" fill="#e8914a"/>
+  <rect class="leg l2" x="31" y="20" width="3.4" height="10" rx="1.7" fill="#e8914a"/>
+  <ellipse cx="23" cy="19" rx="13" ry="7.5" fill="#f4a259"/>
+  <path d="M18 12.5 l1.5 6 M23 11.6 l0 6.5 M28 12.5 l-1.5 6" stroke="#e8914a" stroke-width="1.6" stroke-linecap="round"/>
+  <rect class="leg l3" x="17" y="20" width="3.4" height="10" rx="1.7" fill="#f4a259"/>
+  <rect class="leg l4" x="35" y="20" width="3.4" height="10" rx="1.7" fill="#f4a259"/>
+  <path d="M35 8.5 L36 1.5 L40.5 6 Z M42 6 L46 1.5 L46.5 8.8 Z" fill="#f4a259"/>
+  <path d="M36.8 7 L37.3 4 L39.2 6 Z M43.2 6 L45.2 4 L45.4 7.2 Z" fill="#f7c3a8"/>
+  <circle cx="41" cy="12" r="7.6" fill="#f4a259"/>
+  <circle cx="43.6" cy="11" r="1.25" fill="#3d3a32"/>
+  <path d="M47.6 13.6 l-1.2 .9 l1.2 .5" fill="none" stroke="#3d3a32" stroke-width=".9" stroke-linecap="round"/>
+  <circle cx="44.2" cy="14.6" r="1.4" fill="#f7a8a0" opacity=".7"/>
+</svg>`;
+const FISH_SVG = `<svg viewBox="0 0 34 22" aria-hidden="true">
+  <path d="M23 11 L32 3.5 L30.5 11 L32 18.5 Z" fill="#5f9fd3"/>
+  <ellipse cx="14" cy="11" rx="11.5" ry="7" fill="#7cb8e6"/>
+  <path d="M16 5 q3 6 0 12" fill="none" stroke="#5f9fd3" stroke-width="1.4"/>
+  <circle cx="7.5" cy="9.6" r="1.4" fill="#2f3b48"/>
+</svg>`;
+const FLAG_SVG = `<svg viewBox="0 0 24 32" aria-hidden="true">
+  <rect x="2" y="1" width="2.4" height="31" rx="1.2" fill="#5b5546"/>
+  <rect x="4.4" y="2" width="18" height="12" fill="#fff" stroke="#5b5546" stroke-width=".8"/>
+  <g fill="#3d3a32"><rect x="4.4" y="2" width="4.5" height="4"/><rect x="13.4" y="2" width="4.5" height="4"/><rect x="8.9" y="6" width="4.5" height="4"/><rect x="17.9" y="6" width="4.5" height="4"/><rect x="4.4" y="10" width="4.5" height="4"/><rect x="13.4" y="10" width="4.5" height="4"/></g>
+</svg>`;
+function race(total, base, max) {
+  const scale = Math.max(max, total) || 1, pct = Math.min(100, total / scale * 100), goal = base / scale * 100;
+  const atGoal = total >= base, atFish = total >= max;
+  const msg = atFish ? '물고기 획득! 냠냠 🐟' : atGoal ? `골인! 물고기까지 ${fmt(max - total)}` : `골인까지 ${fmt(base - total)}`;
+  return `<div class="race${atGoal ? ' goal' : ''}${atFish ? ' fish' : ''}">
+    <div class="lane">
+      <div class="flag" style="left:${goal}%"><span class="tag">골인 ${fmt(base)}</span>${FLAG_SVG}</div>
+      <div class="fishy">${FISH_SVG}</div>
+      <div class="cat" style="left:clamp(20px, ${pct}%, calc(100% - 20px))">${CAT_SVG}</div>
+    </div>
+    ${bar(total, base, max, 'var(--accent)', true)}
+    <div class="race-foot"><span>${msg}</span><span>${fmt(max)}</span></div>
+  </div>`;
+}
 function render() {
   const today = todayKey();
   const stats = Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, today)]));
@@ -446,8 +512,7 @@ function renderTop(today, st) {
       <div class="stat"><span>남은 기본 목표</span><b>${remain ? fmt(remain) : '달성 ✓'}</b></div>
     </div>
     <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 목표 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
-    ${bar(total, base, max, 'var(--accent)', true)}
-    <div class="bar-scale"><em style="left:${base / Math.max(max, total) * 100}%">목표 ${fmt(base)}</em></div>
+    ${race(total, base, max)}
     ${isDawn() ? `<p class="dawn">지금은 새벽 5시 전이라 ${fmtDate(today)} 기록으로 들어가요.</p>` : ''}`;
 }
 
@@ -456,12 +521,15 @@ function renderSubjects(st) {
   $('#subjList').innerHTML = order.map(s => {
     const x = st[s.id], pct = Math.round(x.total / x.baseM * 100);
     const rd = S.meta.reads[s.id];
-    const reads = `<div class="reads">${[1, 2].map(n => `<button type="button" class="rd${rd[n] ? ' on' : ''}" data-read="${s.id}:${n}" aria-pressed="${!!rd[n]}"><span class="ck">${rd[n] ? '✓' : ''}</span>${n}회독${rd[n] ? `<small>${fmtDate(rd[n]).replace(/ \(.\)/, '')}</small>` : ''}</button>`).join('')}</div>`;
+    const rc = readCount(rd);
+    const rmsg = rc >= READ_REQ ? `<span class="rs ok">${rc}회독 ✓${rc === READ_REQ ? ' 필수 완료' : ''}</span>` : `<span class="rs">필수 ${READ_REQ}회독까지 ${READ_REQ - rc}번</span>`;
+    const reads = `<div class="reads"><span class="lb">회독</span>${Array.from({ length: READ_MAX }, (_, i) => i + 1).map(n =>
+      `<button type="button" class="rd${n <= READ_REQ ? ' req' : ''}${rd[n] ? ' on' : ''}" data-read="${s.id}:${n}" aria-pressed="${!!rd[n]}" title="${n}회독${n <= READ_REQ ? ' (필수)' : ''}${rd[n] ? ' · ' + fmtDate(rd[n]) : ''}">${n}</button>`).join('')}${rmsg}</div>`;
     const amt = `<span class="amt"><b>${fmt(x.total)}</b> / ${fmt(x.baseM)}</span>`;
     if (x.ended) {
       const open = !!S.ui.open[s.id];
       return `<div class="subj ended${open ? ' open' : ''}" data-toggle="${s.id}" style="--c:${s.color}">
-        <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${rd[2] ? '<small class="muted">2회독 ✓</small>' : rd[1] ? '<small class="muted">1회독 ✓</small>' : ''}${amt}</div>
+        <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${readCount(rd) ? `<small class="muted">${readCount(rd)}회독 ✓</small>` : ''}${amt}</div>
         ${open ? bar(x.total, x.baseM, x.maxM, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` + reads : ''}
       </div>`;
     }
@@ -615,10 +683,13 @@ document.addEventListener('click', e => {
   const chip = t.closest('[data-sub]'); if (chip) { S.ui.sub = chip.dataset.sub; saveUI(); render(); return; }
   const add = t.closest('[data-add]'); if (add) { addMinutes(S.ui.sub, pickedDate || todayKey(), +add.dataset.add); return; }
   const rdb = t.closest('[data-read]');
-  if (rdb) { const [id, n] = rdb.dataset.read.split(':'), r = S.meta.reads[id], on = !r[n];
-    if (on) { r[n] = todayKey(); if (n === '2' && !r[1]) r[1] = todayKey(); }
-    else { r[n] = null; if (n === '1') r[2] = null; }
-    commitMeta(); if (on) toast(`${SUB[id].name} ${n}회독 완료!`); return; }
+  if (rdb) {   // n번째 동그라미: 거기까지 채움. 마지막으로 채운 칸을 다시 누르면 하나 줄임
+    const [id, ns] = rdb.dataset.read.split(':'), n = +ns, r = S.meta.reads[id], cur = readCount(r);
+    const to = n === cur ? n - 1 : n;
+    for (let i = 1; i <= READ_MAX; i++) r[i] = i <= to ? (r[i] || todayKey()) : null;
+    commitMeta();
+    if (to > cur) toast(`${SUB[id].name} ${to}회독 완료!${to === READ_REQ ? ' 필수 회독 끝!' : ''}`);
+    return; }
   const tog = t.closest('[data-toggle]'); if (tog) { const id = tog.dataset.toggle; S.ui.open[id] = !S.ui.open[id]; saveUI(); render(); return; }
   const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; renderLogs(); const f = document.querySelector('[data-editform] input'); if (f) f.focus(); return; }
   if (t.closest('[data-cancel]')) { editing = null; renderLogs(); return; }
