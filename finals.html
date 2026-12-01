@@ -77,6 +77,12 @@ small{font-size:12.5px}
 .subj-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink-2)}
 .subj-foot .tl{font-weight:500;color:#436a44}
 .subj-foot .ok{color:#436a44;font-weight:500}
+.reads{display:flex;gap:6px;margin-top:10px}
+.rd{display:flex;align-items:center;gap:6px;border:1px solid var(--line-d);background:#fff;border-radius:99px;padding:4px 12px 4px 5px;font-size:13px;color:var(--ink-2)}
+.rd .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-d);display:grid;place-items:center;font-size:11px;font-weight:700}
+.rd.on{background:var(--accent-l);border-color:#c9ddbb;color:#436a44;font-weight:500}
+.rd.on .ck{background:var(--c);border-color:var(--c);color:#fff}
+.rd small{color:var(--muted);font-weight:400;font-size:11.5px}
 .subj.ended{opacity:.55;cursor:pointer;padding:9px 14px}
 .subj.ended .subj-head{margin-bottom:0}
 .subj.ended.open{opacity:.8}
@@ -341,7 +347,9 @@ function normMeta(m) {
   if (v < 2) {   // v2: 노인상담 축어록 마감 12/6, 디지털리터러시 경과보고 삭제
     tasks = tasks.filter(t => t.id !== 't4').map(t => t.id === 't2' ? { ...t, due: '2026-12-06' } : t);
   }
-  const out = { targets, tasks, updatedAt: Number(m.updatedAt) || 0, v: META_V };
+  const reads = {};
+  for (const sb of SUBJECTS) { const r = (m.reads || {})[sb.id] || {}; reads[sb.id] = { 1: typeof r[1] === 'string' ? r[1] : null, 2: typeof r[2] === 'string' ? r[2] : null }; }
+  const out = { targets, tasks, reads, updatedAt: Number(m.updatedAt) || 0, v: META_V };
   if (v < META_V && Array.isArray(m.tasks)) Object.defineProperty(out, 'migrated', { value: true });
   return out;
 }
@@ -447,12 +455,14 @@ function renderSubjects(st) {
   const order = [...SUBJECTS].sort((a, b) => (st[a.id].ended - st[b.id].ended));
   $('#subjList').innerHTML = order.map(s => {
     const x = st[s.id], pct = Math.round(x.total / x.baseM * 100);
+    const rd = S.meta.reads[s.id];
+    const reads = `<div class="reads">${[1, 2].map(n => `<button type="button" class="rd${rd[n] ? ' on' : ''}" data-read="${s.id}:${n}" aria-pressed="${!!rd[n]}"><span class="ck">${rd[n] ? '✓' : ''}</span>${n}회독${rd[n] ? `<small>${fmtDate(rd[n]).replace(/ \(.\)/, '')}</small>` : ''}</button>`).join('')}</div>`;
     const amt = `<span class="amt"><b>${fmt(x.total)}</b> / ${fmt(x.baseM)}</span>`;
     if (x.ended) {
       const open = !!S.ui.open[s.id];
       return `<div class="subj ended${open ? ' open' : ''}" data-toggle="${s.id}" style="--c:${s.color}">
-        <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${amt}</div>
-        ${open ? bar(x.total, x.baseM, x.maxM, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` : ''}
+        <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${rd[2] ? '<small class="muted">2회독 ✓</small>' : rd[1] ? '<small class="muted">1회독 ✓</small>' : ''}${amt}</div>
+        ${open ? bar(x.total, x.baseM, x.maxM, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` + reads : ''}
       </div>`;
     }
     const chip = x.examToday ? '<span class="dd today">오늘 시험</span>' : `<span class="dd${x.dd <= 2 ? ' soon' : ''}">D-${x.dd}</span>`;
@@ -471,6 +481,7 @@ function renderSubjects(st) {
       <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span>${chip}<small class="muted">${fmtDate(s.exam)}</small>${amt}</div>
       ${bar(x.total, x.baseM, x.maxM, s.color)}
       <div class="subj-foot">${left}${right}</div>
+      ${reads}
     </div>`;
   }).join('');
 }
@@ -603,6 +614,11 @@ document.addEventListener('click', e => {
   const tab = t.closest('[data-tab]'); if (tab) { showTab(tab.dataset.tab); return; }
   const chip = t.closest('[data-sub]'); if (chip) { S.ui.sub = chip.dataset.sub; saveUI(); render(); return; }
   const add = t.closest('[data-add]'); if (add) { addMinutes(S.ui.sub, pickedDate || todayKey(), +add.dataset.add); return; }
+  const rdb = t.closest('[data-read]');
+  if (rdb) { const [id, n] = rdb.dataset.read.split(':'), r = S.meta.reads[id], on = !r[n];
+    if (on) { r[n] = todayKey(); if (n === '2' && !r[1]) r[1] = todayKey(); }
+    else { r[n] = null; if (n === '1') r[2] = null; }
+    commitMeta(); if (on) toast(`${SUB[id].name} ${n}회독 완료!`); return; }
   const tog = t.closest('[data-toggle]'); if (tog) { const id = tog.dataset.toggle; S.ui.open[id] = !S.ui.open[id]; saveUI(); render(); return; }
   const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; renderLogs(); const f = document.querySelector('[data-editform] input'); if (f) f.focus(); return; }
   if (t.closest('[data-cancel]')) { editing = null; renderLogs(); return; }
