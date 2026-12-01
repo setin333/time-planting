@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);word-break:keep-all;font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:1160px;margin:0 auto;padding:20px 16px 64px}
@@ -58,6 +58,11 @@ small{font-size:12.5px}
 .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px}
 .bar i.bonus{background:var(--bonus);border-radius:0 99px 99px 0}
 .bar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(61,58,50,.35)}
+.swim{position:relative;height:20px;margin-bottom:1px}
+.sfish{position:absolute;bottom:-2px;transform:translateX(-50%);transition:left .8s ease}
+.sfish svg{width:27px;height:18px;display:block;animation:swim 1.6s ease-in-out infinite}
+.sfish.done svg{animation:swim .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sfish svg{animation:none}}
 .race{margin-top:4px}
 .lane{position:relative;height:52px}
 .lane>div{position:absolute;bottom:-3px}
@@ -208,6 +213,27 @@ small{font-size:12.5px}
 .tg{width:100%;border-collapse:collapse;font-size:14px}
 .tg td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .tg input{width:64px;border:1px solid var(--line-d);border-radius:8px;padding:4px 6px;text-align:right;background:#fff}
+.cat{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cat.hop svg{animation:hop .45s ease-out}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
+.pop{position:fixed;z-index:90;transform:translate(-50%,-100%);font-size:26px;pointer-events:none;animation:pop 1.4s ease-out forwards}
+.pop.say{font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line-d);border-radius:10px;padding:1px 7px;color:var(--ink-2)}
+.pop.big{font-size:30px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}15%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}30%{transform:translate(-50%,-110%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+.flag svg{transform-origin:3px 31px}
+.flag.party svg{animation:wave .35s ease-in-out 6}
+@keyframes wave{50%{transform:rotate(-12deg) scale(1.15)}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
+.cele-bg{z-index:70;background:rgba(61,58,50,.45)}
+.cele-bg .modal{max-width:380px;text-align:center;animation:celeIn .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes celeIn{from{transform:scale(.6);opacity:0}}
+.cele h3{font-size:24px;margin-top:6px}
+.cele-cat{position:relative;display:inline-block}
+.cele-cat svg{width:120px;height:78px;animation:bob .5s ease-in-out infinite}
+.cele-cat .leg{transform-box:fill-box;transform-origin:50% 0}
+.cele-cat .l1,.cele-cat .l4{animation:legA .5s ease-in-out infinite}
+.cele-cat .l2,.cele-cat .l3{animation:legB .5s ease-in-out infinite}
+.cele-cat span{position:absolute;top:-10px;right:-22px;font-size:30px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3d3a32;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60;max-width:calc(100% - 32px)}
 .toast button{white-space:nowrap;flex:none;background:#fff2;border:0;color:#fff;border-radius:9px;padding:5px 10px;font-weight:700}
 </style>
@@ -463,6 +489,16 @@ const FLAG_SVG = `<svg viewBox="0 0 24 32" aria-hidden="true">
   <rect x="4.4" y="2" width="18" height="12" fill="#fff" stroke="#5b5546" stroke-width=".8"/>
   <g fill="#3d3a32"><rect x="4.4" y="2" width="4.5" height="4"/><rect x="13.4" y="2" width="4.5" height="4"/><rect x="8.9" y="6" width="4.5" height="4"/><rect x="17.9" y="6" width="4.5" height="4"/><rect x="4.4" y="10" width="4.5" height="4"/><rect x="13.4" y="10" width="4.5" height="4"/></g>
 </svg>`;
+/* 과목별: 과목 색 물고기가 출발점에서 오른쪽으로 헤엄침 */
+function fishBar(x, color) {
+  const scale = Math.max(x.maxM, x.total) || 1, pct = Math.min(100, x.total / scale * 100);
+  return `<div class="swim"><div class="sfish${x.total >= x.baseM ? ' done' : ''}" style="left:clamp(13px, ${pct}%, calc(100% - 13px))"><svg viewBox="0 0 34 22" aria-hidden="true">
+    <path d="M11 11 L2 3.5 L3.5 11 L2 18.5 Z" fill="${color}" opacity=".7"/>
+    <ellipse cx="20" cy="11" rx="11.5" ry="7" fill="${color}"/>
+    <path d="M18 5 q-3 6 0 12" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/>
+    <circle cx="26.5" cy="9.6" r="1.9" fill="#fff"/><circle cx="27" cy="9.6" r="1.1" fill="#2f3b48"/>
+  </svg></div></div>${bar(x.total, x.baseM, x.maxM, color)}`;
+}
 function race(total, base, max) {
   const scale = Math.max(max, total) || 1, pct = Math.min(100, total / scale * 100), goal = base / scale * 100;
   const atGoal = total >= base, atFish = total >= max;
@@ -477,6 +513,105 @@ function race(total, base, max) {
     <div class="race-foot"><span>${msg}</span><span>${fmt(max)}</span></div>
   </div>`;
 }
+/* =========================================================
+   효과: 고양이 이스터에그 · 골인 축하
+   ========================================================= */
+let AC = null;
+function audio() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+  catch (e) { return null; }
+}
+function meow() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + 0.01, k = 0.9 + Math.random() * 0.25;
+  const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(520 * k, t); o.frequency.linearRampToValueAtTime(900 * k, t + 0.12);
+  o.frequency.linearRampToValueAtTime(780 * k, t + 0.35); o.frequency.linearRampToValueAtTime(470 * k, t + 0.62);
+  f.type = 'bandpass'; f.Q.value = 2.5;
+  f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1900, t + 0.15); f.frequency.linearRampToValueAtTime(1000, t + 0.62);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.06);
+  g.gain.setValueAtTime(0.45, t + 0.38); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.68);
+  lfo.frequency.value = 7; lg.gain.value = 14; lfo.connect(lg).connect(o.frequency);
+  o.connect(f).connect(g).connect(a.destination);
+  o.start(t); lfo.start(t); o.stop(t + 0.72); lfo.stop(t + 0.72);
+}
+function fanfare() {
+  const a = audio(); if (!a) return;
+  const t0 = a.currentTime + 0.05, out = a.createGain(); out.gain.value = 0.22; out.connect(a.destination);
+  const notes = [[392, 0, .14], [523, .15, .14], [659, .3, .14], [784, .45, .5], [659, 1.0, .14], [784, 1.15, 1.0]];
+  notes.forEach(([hz, at, len]) => {
+    const t = t0 + at, f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'lowpass'; f.frequency.value = 2600;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.03);
+    g.gain.setValueAtTime(0.8, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.12);
+    [0, 6, -6].forEach(det => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.detune.value = det; o.connect(f); o.start(t); o.stop(t + len + 0.15); });
+    f.connect(g).connect(out);
+  });
+}
+function popAt(x, y, text, cls) {
+  const el = document.createElement('div'); el.className = 'pop ' + (cls || ''); el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+function catClick(cat) {
+  meow();
+  cat.classList.remove('hop'); void cat.offsetWidth; cat.classList.add('hop');
+  const r = cat.getBoundingClientRect(), faces = ['😸', '😹', '😺', '😻'];
+  popAt(r.left + r.width / 2, r.top - 6, faces[Math.floor(Math.random() * faces.length)]);
+  popAt(r.left + r.width / 2 + 26, r.top + 2, '야옹~', 'say');
+}
+/* 꽃가루 */
+function confetti(bursts, ms) {
+  const cv = document.createElement('canvas'); cv.className = 'confetti';
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  const colors = ['#f4a259', '#78a872', '#f2c14c', '#e2668a', '#5f9fd3', '#8a6ad8'], P = [];
+  const few = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const add = (b, start) => { for (let i = 0; i < (few ? b.n / 3 : b.n); i++) {
+    const ang = b.spread ? (-Math.PI / 2 + (Math.random() - .5) * b.spread) : Math.PI / 2, sp = b.speed * (0.5 + Math.random());
+    P.push({ x: b.x + (b.w ? Math.random() * b.w : 0), y: b.y, vx: Math.cos(ang) * sp + (b.spread ? 0 : (Math.random() - .5) * 2), vy: Math.sin(ang) * sp,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .3, s: 5 + Math.random() * 5, col: colors[i % colors.length], start, shape: Math.random() < .3 }); } };
+  bursts.forEach(b => add(b, b.delay || 0));
+  const t0 = performance.now();
+  (function frame(now) {
+    const el = now - t0; c.clearRect(0, 0, W, H);
+    for (const p of P) {
+      if (el < p.start) continue;
+      p.vy += 0.18; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.col;
+      c.globalAlpha = Math.max(0, Math.min(1, (ms - el) / 600));
+      if (p.shape) { c.beginPath(); c.arc(0, 0, p.s / 2, 0, 7); c.fill(); } else c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      c.restore();
+    }
+    if (el < ms) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+function celebrateGoal() {
+  fanfare();
+  const flag = document.querySelector('.flag');
+  if (flag) {
+    const r = flag.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) {
+      flag.classList.add('party');
+      popAt(r.left + 12, r.top - 14, '🎺', 'big');
+      confetti([{ x: r.left + 12, y: r.top, n: 90, speed: 9, spread: 2.2 }], 2200);
+    }
+  }
+  setTimeout(() => {
+    const base = SUBJECTS.reduce((a, s) => a + S.meta.targets[s.id].base * 60, 0);
+    const m = openModal(`<div class="cele"><div class="cele-cat">${CAT_SVG}<span>🎉</span></div>
+      <h3>목표 달성! 축하해요!</h3>
+      <p>기말고사 목표 <b>${fmt(base)}</b>을 다 채웠어요.<br>여기까지 온 것만으로도 정말 대단해요.</p>
+      <p class="muted">이제부터는 전부 추가 성취예요. 물고기까지 달려 볼까요? 🐟</p>
+      <div class="acts" style="justify-content:center"><button class="btn pri" data-close>고마워!</button></div></div>`);
+    m.classList.add('cele-bg');
+    confetti([{ x: 0, y: -20, w: innerWidth, n: 160, speed: 3 }, { x: innerWidth * .15, y: innerHeight * .6, n: 50, speed: 12, spread: 1.2, delay: 200 }, { x: innerWidth * .85, y: innerHeight * .6, n: 50, speed: 12, spread: 1.2, delay: 400 }], 4200);
+  }, 900);
+}
+window.celebrateGoal = celebrateGoal;
+
 function render() {
   const today = todayKey();
   const stats = Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, today)]));
@@ -504,6 +639,8 @@ function renderTop(today, st) {
     : rec > 0 && left === 0 ? `<div class="stat hl"><span>오늘 몫</span><b>채웠어요 ✓</b></div>`
     : `<div class="stat hl"><span>오늘 남은 몫</span><b>${fmt(left)}</b></div>`;
   const pct = Math.round(total / base * 100);
+  if (total >= base && !S.ui.goalDone) { S.ui.goalDone = true; saveUI(); setTimeout(celebrateGoal, 400); }
+  else if (total < base && S.ui.goalDone) { S.ui.goalDone = false; saveUI(); }
   $('#topBody').innerHTML = `
     <div class="stats">
       <div class="stat"><span>오늘 권장</span><b>${fmt(rec)}</b></div>
@@ -530,7 +667,7 @@ function renderSubjects(st) {
       const open = !!S.ui.open[s.id];
       return `<div class="subj ended${open ? ' open' : ''}" data-toggle="${s.id}" style="--c:${s.color}">
         <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${readCount(rd) ? `<small class="muted">${readCount(rd)}회독 ✓</small>` : ''}${amt}</div>
-        ${open ? bar(x.total, x.baseM, x.maxM, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` + reads : ''}
+        ${open ? fishBar(x, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` + reads : ''}
       </div>`;
     }
     const chip = x.examToday ? '<span class="dd today">오늘 시험</span>' : `<span class="dd${x.dd <= 2 ? ' soon' : ''}">D-${x.dd}</span>`;
@@ -547,7 +684,7 @@ function renderSubjects(st) {
     }
     return `<div class="subj" style="--c:${s.color}">
       <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span>${chip}<small class="muted">${fmtDate(s.exam)}</small>${amt}</div>
-      ${bar(x.total, x.baseM, x.maxM, s.color)}
+      ${fishBar(x, s.color)}
       <div class="subj-foot">${left}${right}</div>
       ${reads}
     </div>`;
@@ -679,6 +816,7 @@ function openTargets() {
    ========================================================= */
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('.cat')) { catClick(t.closest('.cat')); return; }
   const tab = t.closest('[data-tab]'); if (tab) { showTab(tab.dataset.tab); return; }
   const chip = t.closest('[data-sub]'); if (chip) { S.ui.sub = chip.dataset.sub; saveUI(); render(); return; }
   const add = t.closest('[data-add]'); if (add) { addMinutes(S.ui.sub, pickedDate || todayKey(), +add.dataset.add); return; }
