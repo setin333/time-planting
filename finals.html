@@ -59,7 +59,7 @@ small{font-size:12.5px}
 .bar i.bonus{background:var(--bonus);border-radius:0 99px 99px 0}
 .bar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(61,58,50,.35)}
 .bar-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;position:relative;height:16px}
-.bar-scale em{position:absolute;font-style:normal;transform:translateX(-50%)}
+.bar-scale em{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
 
 /* 과목 */
 .subj{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
@@ -84,13 +84,17 @@ small{font-size:12.5px}
 .calc-note{margin:12px 0 0;font-size:12px;color:var(--muted)}
 
 /* 주차 */
-.wk-row{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
-.wk-row .bar{height:7px}
-.wk-row .v{text-align:right;color:var(--ink-2);font-size:13px}
-.wk-row .n{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:7px 0;font-size:14px}
+.wk-row .bar{height:7px;grid-column:1 / -1;grid-row:2}
+.wk-row .v{color:var(--ink-2);font-size:13px}
+.wk-row .n{display:flex;align-items:center;gap:6px}
+.wk-nav{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wk-nav h2{flex:1;margin:0;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.wk-nav h2 small{font-family:var(--font-body);font-size:12.5px}
+.btn:disabled{opacity:.35;cursor:default}
 .wk-sum{display:flex;justify-content:space-between;border-top:1px dashed var(--line-d);margin-top:6px;padding-top:8px;font-size:14px}
 .wk-note{font-size:12px;color:var(--muted);margin:8px 0 0}
-@media (max-width:480px){.wk-row{grid-template-columns:110px 1fr 92px}}
+
 
 /* 버튼 */
 .btn{border:1px solid var(--line-d);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;transition:background .15s}
@@ -243,7 +247,7 @@ small{font-size:12.5px}
   </div>
   <div class="pane" data-pane="week">
   <section class="card" id="weekCard">
-        <h2><span id="weekTitle">이번 주 추천</span><span class="sp"></span><button class="btn ghost sm" id="openPlan" type="button">전체 추천 시간표</button></h2>
+        <div class="wk-nav"><button class="btn sm" id="wPrev" type="button" aria-label="이전 주">◀</button><h2 id="weekTitle">이번 주 추천</h2><button class="btn sm" id="wNext" type="button" aria-label="다음 주">▶</button></div>
         <div id="weekBody"></div>
       </section>
   </div>
@@ -271,9 +275,8 @@ const WEEKS = [
 const OFF_DAYS = new Set(['2026-12-03']);   // 공부 불가능한 날
 const DEFAULT_TASKS = [
   { id: 't1', due: '2026-12-03', label: '12/4 이전', text: '미디어중국어 녹음 (1시간 30분)' },
-  { id: 't2', due: '2026-12-03', text: '노인상담 축어록' },
+  { id: 't2', due: '2026-12-06', text: '노인상담 축어록' },
   { id: 't3', due: '2026-12-04', text: '중국인 친구와 녹음 수정 (30분~1시간)' },
-  { id: 't4', due: '2026-12-04', text: '디지털리터러시 경과보고' },
   { id: 't5', due: '2026-12-06', label: '12/5~6', text: '디지털리터러시 보고서 80% 완성' },
   { id: 't6', due: '2026-12-11', text: '미디어중국어 쪽지시험', note: '준비 시간은 공부시간에 포함' },
   { id: 't7', due: '2026-12-16', text: '디지털리터러시 보고서 마무리 및 제출' },
@@ -308,7 +311,7 @@ function fmtDateLong(k) { const d = new Date(kd(k)); return `${d.getUTCMonth() +
 function availDays(from, to) { let n = 0; for (let k = from; k <= to; k = addDays(k, 1)) if (!OFF_DAYS.has(k)) n++; return n; }
 function weekOf(k) { return k <= WEEKS[0].end ? WEEKS[0] : k <= WEEKS[1].end ? WEEKS[1] : WEEKS[2]; }
 
-function fmt(m) { m = Math.round(m); if (m <= 0) return '0m'; const h = Math.floor(m / 60), r = m % 60; return !h ? `${r}m` : r ? `${h}h ${r}m` : `${h}h`; }
+function fmt(m) { m = Math.round(m); if (m <= 0) return '0분'; const h = Math.floor(m / 60), r = m % 60; return !h ? `${r}분` : r ? `${h}시간 ${r}분` : `${h}시간`; }
 const ceil5 = m => Math.ceil(m / 5) * 5;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = s => document.querySelector(s);
@@ -323,6 +326,7 @@ S.ui.open = S.ui.open || {};
 let pickedDate = null;   // null = 오늘
 let editing = null;      // 수정 중인 기록 id
 
+const META_V = 2;
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
   const targets = {};
@@ -332,8 +336,14 @@ function normMeta(m) {
     const max = Number(t.max) > 0 ? Number(t.max) : DEFAULT_TARGETS[s.id].max;
     targets[s.id] = { base, max: Math.max(max, base) };
   }
-  const tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
-  return { targets, tasks, updatedAt: Number(m.updatedAt) || 0 };
+  let tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
+  const v = Number(m.v) || 1;
+  if (v < 2) {   // v2: 노인상담 축어록 마감 12/6, 디지털리터러시 경과보고 삭제
+    tasks = tasks.filter(t => t.id !== 't4').map(t => t.id === 't2' ? { ...t, due: '2026-12-06' } : t);
+  }
+  const out = { targets, tasks, updatedAt: Number(m.updatedAt) || 0, v: META_V };
+  if (v < META_V && Array.isArray(m.tasks)) Object.defineProperty(out, 'migrated', { value: true });
+  return out;
 }
 function loadLocal() {
   let logs = Store.read(K.logs, null);
@@ -343,6 +353,7 @@ function loadLocal() {
   }
   S.logs = logs;
   S.meta = normMeta(Store.read(K.meta, null));
+  if (S.meta.migrated) setTimeout(commitMeta, 0);
 }
 const saveLogs = () => Store.write(K.logs, S.logs);
 const saveMeta = () => Store.write(K.meta, S.meta);
@@ -426,9 +437,9 @@ function renderTop(today, st) {
       ${leftCell}
       <div class="stat"><span>남은 기본 목표</span><b>${remain ? fmt(remain) : '달성 ✓'}</b></div>
     </div>
-    <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 기본 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
+    <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 목표 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
     ${bar(total, base, max, 'var(--accent)', true)}
-    <div class="bar-scale"><em style="left:${base / Math.max(max, total) * 100}%">기본 ${fmt(base)}</em><em style="left:calc(100% - 22px)">${fmt(Math.max(max, total))}</em></div>
+    <div class="bar-scale"><em style="left:${base / Math.max(max, total) * 100}%">목표 ${fmt(base)}</em></div>
     ${isDawn() ? `<p class="dawn">지금은 새벽 5시 전이라 ${fmtDate(today)} 기록으로 들어가요.</p>` : ''}`;
 }
 
@@ -469,17 +480,21 @@ function weekActual(w) {
   for (const l of Object.values(S.logs)) if (weekOf(l.date) === w) { by[l.sub] = (by[l.sub] || 0) + l.min; total += l.min; }
   return { by, total };
 }
+let weekView = null;   // null = 이번 주
 function renderWeek(today) {
-  const w = weekOf(today), act = weekActual(w);
+  const cur = weekOf(today), w = weekView ? WEEKS[weekView - 1] : cur, act = weekActual(w), isCur = w === cur;
+  $('#wPrev').disabled = w.n === 1; $('#wNext').disabled = w.n === WEEKS.length;
   const planTotal = Object.values(w.plan).reduce((a, b) => a + b, 0);
-  $('#weekTitle').textContent = `${w.n}주차 추천 (${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')})`;
+  $('#weekTitle').innerHTML = `<span>${w.n}주차 추천${isCur ? ' <span class="dd today">이번 주</span>' : ''}</span><small class="muted">${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')} · 공부 가능 ${w.days}일</small>`;
   const rows = SUBJECTS.filter(s => w.plan[s.id] || act.by[s.id]).map(s => {
     const p = (w.plan[s.id] || 0) * 60, a = act.by[s.id] || 0;
     return `<div class="wk-row" style="--c:${s.color}"><span class="n"><span class="dot"></span>${s.name}</span>
       ${bar(a, p || a, p || a, s.color)}<span class="v">${fmt(a)} / ${p ? fmt(p) : '-'}</span></div>`;
   }).join('');
-  $('#weekBody').innerHTML = rows + `<div class="wk-sum"><span>이번 주 공부 <b>${fmt(act.total)}</b></span><span class="muted">추천 ${planTotal}h · 일평균 ${fmt(planTotal * 60 / w.days)}</span></div>
-    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 위의 과목별 하루 평균에만 조용히 반영돼요.</p>`;
+  $('#weekBody').innerHTML = rows + `<div class="wk-sum"><span>${isCur ? '이번 주' : w.n + '주차'} 공부 <b>${fmt(act.total)}</b></span><span class="muted">추천 ${planTotal}시간 · 일평균 ${fmt(planTotal * 60 / w.days)}</span></div>
+    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 과목별 하루 평균에만 조용히 반영돼요.</p>
+    <div style="text-align:right;margin-top:8px"><button class="btn ghost sm" id="openPlan" type="button">3주 한눈에 보기</button></div>`;
+  $('#openPlan').onclick = openPlan;
 }
 function openPlan() {
   const today = todayKey(), cur = weekOf(today);
@@ -487,9 +502,9 @@ function openPlan() {
   const th = WEEKS.map(w => `<th class="${w === cur ? 'cur-wk' : ''}">${w.n}주차<small>${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')}</small></th>`).join('');
   const body = SUBJECTS.map(s => `<tr><td><span style="display:inline-flex;gap:6px;align-items:center;--c:${s.color}"><span class="dot"></span>${s.name}</span></td>${
     WEEKS.map((w, i) => { const p = w.plan[s.id], a = acts[i].by[s.id] || 0;
-      return `<td class="${w === cur ? 'cur-wk' : ''}">${p ? p + 'h' : '-'}${a ? `<small>실제 ${fmt(a)}</small>` : ''}</td>`; }).join('')}</tr>`).join('');
+      return `<td class="${w === cur ? 'cur-wk' : ''}">${p ? p + '시간' : '-'}${a ? `<small>실제 ${fmt(a)}</small>` : ''}</td>`; }).join('')}</tr>`).join('');
   const sum = WEEKS.map((w, i) => { const p = Object.values(w.plan).reduce((a, b) => a + b, 0);
-    return `<td class="${w === cur ? 'cur-wk' : ''}">${p}h<small>실제 ${fmt(acts[i].total)}</small></td>`; }).join('');
+    return `<td class="${w === cur ? 'cur-wk' : ''}">${p}시간<small>실제 ${fmt(acts[i].total)}</small></td>`; }).join('');
   const days = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${w.days}일</td>`).join('');
   const avg = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${fmt(Object.values(w.plan).reduce((a, b) => a + b, 0) * 60 / w.days)}</td>`).join('');
   openModal(`<h3>주차별 추천 시간표</h3>
@@ -565,7 +580,7 @@ function toast(msg, undo) {
 
 function openTargets() {
   const rows = SUBJECTS.map(s => { const t = S.meta.targets[s.id];
-    return `<tr><td>${s.name}</td><td><input type="number" step="0.5" min="0.5" name="b_${s.id}" value="${t.base}"> h</td><td><input type="number" step="0.5" min="0.5" name="m_${s.id}" value="${t.max}"> h</td></tr>`; }).join('');
+    return `<tr><td>${s.name}</td><td><input type="number" step="0.5" min="0.5" name="b_${s.id}" value="${t.base}"> 시간</td><td><input type="number" step="0.5" min="0.5" name="m_${s.id}" value="${t.max}"> 시간</td></tr>`; }).join('');
   const m = openModal(`<h3>과목별 목표 수정</h3><form id="tgForm"><table class="tg"><tr><td class="muted">과목</td><td class="muted">기본 목표</td><td class="muted">최대</td></tr>${rows}</table>
     <p class="wk-note">기본 목표에 도달하면 '달성'으로 표시되고, 그 이후는 추가 성취로 쌓여요.</p>
     <div class="acts"><button type="button" class="btn ghost" id="tgReset">처음 값으로</button><button type="button" class="btn" data-close>취소</button><button class="btn pri" type="submit">저장</button></div></form>`);
@@ -636,7 +651,8 @@ $('#dateInput').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test
 $('#dPrev').onclick = () => setPicked(addDays(pickedDate || todayKey(), -1));
 $('#dNext').onclick = () => setPicked(addDays(pickedDate || todayKey(), 1));
 $('#dToday').onclick = () => setPicked(null);
-$('#openPlan').onclick = openPlan;
+$('#wPrev').onclick = () => { weekView = Math.max(1, (weekView || weekOf(todayKey()).n) - 1); render(); };
+$('#wNext').onclick = () => { weekView = Math.min(WEEKS.length, (weekView || weekOf(todayKey()).n) + 1); render(); };
 $('#editTargets').onclick = openTargets;
 $('#accountBtn').onclick = openAccount;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); if (editing) { editing = null; renderLogs(); } } });
@@ -708,7 +724,7 @@ window.FX = {
   mirrorUid: () => Store.read(K.cloud, null),
   setMirror: u => Store.write(K.cloud, u),
   applyLogs(map) { S.logs = map; saveLogs(); if (editing && !S.logs[editing]) editing = null; render(); },
-  applyMeta(m) { S.meta = normMeta(m); saveMeta(); render(); },
+  applyMeta(m) { S.meta = normMeta(m); saveMeta(); if (S.meta.migrated) commitMeta(); else render(); },
   clearLocal(reloadView) {
     [K.logs, K.meta, K.cloud, K.outbox].forEach(k => Store.remove(k));
     if (reloadView) { S.logs = {}; Store.write(K.logs, {}); S.meta = normMeta(null); render(); }
