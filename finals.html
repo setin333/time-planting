@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기말고사 공부 기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2e6; --card:#fffcf5; --line:#ebdfc7; --line-d:#d9c8a6;
+  --ink:#3d3a32; --ink-2:#5b5546; --muted:#8d8470;
+  --accent:#5a8656; --accent-l:#e2eed9; --bonus:#f2c14c; --track:#efe7d6;
+  --radius:20px; --shadow:0 8px 24px rgba(96,78,46,.08);
+  --font-title:"Gowun Dodum","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 16px 64px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"top top" "main side" "logs logs";gap:16px;align-items:start}
+.top{grid-area:top}.mainc{grid-area:main;display:flex;flex-direction:column;gap:16px}.side{grid-area:side;display:flex;flex-direction:column;gap:16px}.logs{grid-area:logs}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr;grid-template-areas:none}
+  .mainc,.side{display:contents}
+  .top{order:0}#inputCard{order:1}#subjCard{order:2}#weekCard{order:3}#taskCard{order:4}.logs{order:5}
+  .top,.logs,.card{grid-area:auto}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+h1{font-family:var(--font-title);font-size:24px;margin:0;font-weight:400}
+h2{font-family:var(--font-title);font-size:18px;margin:0 0 12px;font-weight:400;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
+.muted{color:var(--muted)}
+small{font-size:12.5px}
+
+/* 상단 */
+.top-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.top-head>div{flex:1}
+.top-head p{margin:2px 0 0;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat span{display:block;font-size:12.5px;color:var(--muted)}
+.stat b{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.stat.hl{background:var(--accent-l);border-color:#c9ddbb}
+.stat.hl b{color:#436a44}
+.total-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.dawn{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+
+/* 진행률 바 */
+.bar{position:relative;height:10px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar.big{height:14px}
+.bar i{position:absolute;top:0;bottom:0;left:0;border-radius:99px}
+.bar i.bonus{background:var(--bonus);border-radius:0 99px 99px 0}
+.bar s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(61,58,50,.35)}
+.bar-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;position:relative;height:16px}
+.bar-scale em{position:absolute;font-style:normal;transform:translateX(-50%)}
+
+/* 과목 */
+.subj{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
+.subj:first-of-type{margin-top:0}
+.subj-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.subj-head .nm{font-weight:700}
+.subj-head .amt{margin-left:auto;font-size:14px}
+.subj-head .amt b{font-size:16px}
+.dd{font-size:12px;padding:1px 8px;border-radius:99px;background:#f3ecdd;color:var(--ink-2);white-space:nowrap}
+.dd.today{background:#fde9c4;color:#8a5a12}
+.dd.soon{background:#fbeede;color:#8a5a12}
+.dd.done{background:var(--accent-l);color:#436a44}
+.dd.past{background:#f1efea;color:var(--muted)}
+.subj-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.subj-foot .tl{font-weight:500;color:#436a44}
+.subj-foot .ok{color:#436a44;font-weight:500}
+.subj.ended{opacity:.55;cursor:pointer;padding:9px 14px}
+.subj.ended .subj-head{margin-bottom:0}
+.subj.ended.open{opacity:.8}
+.subj.ended.open .subj-head{margin-bottom:8px}
+.calc-note{margin:12px 0 0;font-size:12px;color:var(--muted)}
+
+/* 주차 */
+.wk-row{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.wk-row .bar{height:7px}
+.wk-row .v{text-align:right;color:var(--ink-2);font-size:13px}
+.wk-row .n{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-sum{display:flex;justify-content:space-between;border-top:1px dashed var(--line-d);margin-top:6px;padding-top:8px;font-size:14px}
+.wk-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media (max-width:480px){.wk-row{grid-template-columns:110px 1fr 92px}}
+
+/* 버튼 */
+.btn{border:1px solid var(--line-d);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;transition:background .15s}
+.btn:hover{background:#faf5ea}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#4c7549}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:10px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#f3ecdd;color:var(--ink)}
+.btn.danger{color:#a5523e}
+
+/* 입력 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line-d);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.chip.on .dot{background:#fff}
+.chip.ended{opacity:.5}
+.date-row{display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:14px}
+.date-row input{flex:1;border:1px solid var(--line-d);border-radius:10px;padding:6px 8px;background:#fff;min-width:0}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.quick .btn{font-weight:700;padding:10px 0}
+.custom{display:flex;gap:6px;align-items:center}
+.custom input{width:56px;border:1px solid var(--line-d);border-radius:10px;padding:7px 8px;background:#fff;text-align:right}
+.custom .btn{margin-left:auto}
+.cur{margin-top:12px;font-size:13px;color:var(--ink-2);background:#faf5ea;border-radius:10px;padding:8px 10px}
+
+/* 과제 */
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f1e9d8}
+.task:last-child{border-bottom:0}
+.task label{display:flex;gap:9px;align-items:flex-start;flex:1;cursor:pointer;min-width:0}
+.task input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.task .tx b{font-weight:500;display:block;font-size:14px}
+.task .tx small{color:var(--muted)}
+.task.is-done .tx b{text-decoration:line-through;color:var(--muted)}
+.task .x{border:0;background:none;color:var(--line-d);font-size:18px;padding:0 4px;line-height:1}
+.task .x:hover{color:#a5523e}
+.add-task{display:flex;gap:6px;margin-top:10px}
+.add-task input{border:1px solid var(--line-d);border-radius:10px;padding:6px 8px;background:#fff;min-width:0}
+.add-task input[type=text]{flex:1}
+.add-task input[type=date]{width:128px}
+
+/* 기록 */
+.day{margin-top:14px}
+.day:first-of-type{margin-top:0}
+.day-h{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
+.day-h b{color:var(--ink)}
+.log{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:14px}
+.log .nm{flex:1}
+.log .t{font-weight:700;min-width:64px;text-align:right}
+.log.edit{background:#faf5ea;border-radius:10px;padding:8px 10px;flex-wrap:wrap;gap:6px}
+.log.edit .nm{flex:0 0 calc(100% - 20px);font-weight:500}
+.log.edit .btn.ghost{margin-left:auto}
+.log.edit input{width:52px;border:1px solid var(--line-d);border-radius:8px;padding:4px 6px;background:#fff;text-align:right}
+.logs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 28px}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+
+/* 계정 */
+.acc{display:flex;align-items:center;gap:6px;border:1px solid var(--line-d);background:#fff;border-radius:99px;padding:5px 12px 5px 6px;font-size:13px;white-space:nowrap}
+.acc img,.acc .av{width:24px;height:24px;border-radius:50%;object-fit:cover;background:var(--accent-l);display:grid;place-items:center;font-size:12px}
+.acc svg{width:18px;height:18px;margin-left:4px}
+.acc .st{width:7px;height:7px;border-radius:50%;background:#c9bfa8}
+.acc .st.ok{background:#78a872}.acc .st.err{background:#c86a52}.acc .st.off{background:#c9bfa8}.acc .st.busy{background:#f2c94c}
+.acc.off{color:var(--muted)}
+
+/* 모달 · 토스트 */
+.modal-bg{position:fixed;inset:0;background:rgba(61,58,50,.35);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:var(--card);border-radius:var(--radius);padding:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-family:var(--font-title);font-weight:400;font-size:20px;margin:0 0 12px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal p{margin:6px 0}
+.plan{width:100%;border-collapse:collapse;font-size:13.5px}
+.plan th,.plan td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center}
+.plan th:first-child,.plan td:first-child{text-align:left}
+.plan thead th{font-weight:500;color:var(--muted);font-size:12.5px}
+.plan small{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.plan tr.cur-wk td,.plan th.cur-wk{background:#f6f9f1}
+.plan tfoot td{font-weight:700}
+.tg{width:100%;border-collapse:collapse;font-size:14px}
+.tg td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.tg input{width:64px;border:1px solid var(--line-d);border-radius:8px;padding:4px 6px;text-align:right;background:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3d3a32;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60;max-width:calc(100% - 32px)}
+.toast button{background:#fff2;border:0;color:#fff;border-radius:9px;padding:5px 10px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="grid">
+    <header class="top card">
+      <div class="top-head">
+        <div><h1>기말고사 공부 기록</h1><p class="muted" id="subline"></p></div>
+        <button class="acc" id="accountBtn" type="button"></button>
+      </div>
+      <div id="topBody"></div>
+    </header>
+
+    <div class="mainc">
+      <section class="card" id="subjCard">
+        <h2>과목별 진행률<span class="sp"></span><button class="btn ghost sm" id="editTargets" type="button">목표 수정</button></h2>
+        <div id="subjList"></div>
+        <p class="calc-note">하루 평균 = 남은 기본 목표 ÷ 시험 전날까지 공부할 수 있는 날(12/3 제외, 오늘 포함). 회색 세로선이 기본 목표(80%), 노란 부분은 추가 성취예요.</p>
+      </section>
+
+      <section class="card" id="weekCard">
+        <h2><span id="weekTitle">이번 주 추천</span><span class="sp"></span><button class="btn ghost sm" id="openPlan" type="button">전체 추천 시간표</button></h2>
+        <div id="weekBody"></div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="inputCard">
+        <h2>공부시간 기록</h2>
+        <div class="chips" id="chips"></div>
+        <div class="date-row">
+          <button class="btn sm" id="dPrev" type="button" aria-label="전날">◀</button>
+          <input type="date" id="dateInput" min="2026-11-20" max="2026-12-31">
+          <button class="btn sm" id="dNext" type="button" aria-label="다음날">▶</button>
+          <button class="btn sm ghost" id="dToday" type="button">오늘</button>
+        </div>
+        <div class="quick">
+          <button class="btn" data-add="10" type="button">+10분</button>
+          <button class="btn" data-add="30" type="button">+30분</button>
+          <button class="btn" data-add="60" type="button">+1시간</button>
+        </div>
+        <form class="custom" id="customForm">
+          <input type="number" id="cH" min="0" max="24" placeholder="0" inputmode="numeric"><span>시간</span>
+          <input type="number" id="cM" min="0" max="59" placeholder="0" inputmode="numeric"><span>분</span>
+          <button class="btn pri" type="submit">추가</button>
+        </form>
+        <div class="cur" id="curInfo"></div>
+      </section>
+
+      <section class="card" id="taskCard">
+        <h2>과제 체크리스트</h2>
+        <ul class="tasks" id="taskList"></ul>
+        <form class="add-task" id="taskForm">
+          <input type="text" id="tText" placeholder="할 일 추가" maxlength="60">
+          <input type="date" id="tDate" min="2026-11-20" max="2026-12-31">
+          <button class="btn sm" type="submit">추가</button>
+        </form>
+        <p class="wk-note">과제 시간은 공부시간에 넣지 않아요. 중국어 쪽지시험 준비만 미디어중국어로 기록해요.</p>
+      </section>
+    </aside>
+
+    <section class="card logs">
+      <h2>날짜별 기록<span class="sp"></span><small class="muted">시간을 눌러 언제든 고칠 수 있어요</small></h2>
+      <div id="logList"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. 기본 설정
+   ========================================================= */
+const SUBJECTS = [
+  { id: 'rm', name: '연구방법론',          exam: '2026-12-09', color: '#4f7fe0' },
+  { id: 'ap', name: '이상심리학',          exam: '2026-12-14', color: '#8a6ad8' },
+  { id: 'ai', name: '인공지능과미래',       exam: '2026-12-15', color: '#1fa595' },
+  { id: 'ld', name: '리더십과퍼실리테이션', exam: '2026-12-15', color: '#e08a3c' },
+  { id: 'cn', name: '미디어중국어',         exam: '2026-12-18', color: '#d9577f' },
+];
+const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
+const DEFAULT_TARGETS = { rm: { base: 16, max: 20 }, ap: { base: 16, max: 20 }, ai: { base: 10, max: 12 }, ld: { base: 6, max: 8 }, cn: { base: 16, max: 20 } };
+/* 추천 시간표 (참고용) */
+const WEEKS = [
+  { n: 1, start: '2026-12-02', end: '2026-12-08', days: 6, plan: { rm: 16, ap: 6, ai: 3, ld: 1 } },
+  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 10, ai: 7, ld: 5, cn: 9 } },
+  { n: 3, start: '2026-12-16', end: '2026-12-18', days: 2, plan: { cn: 7 } },
+];
+const OFF_DAYS = new Set(['2026-12-03']);   // 공부 불가능한 날
+const DEFAULT_TASKS = [
+  { id: 't1', due: '2026-12-03', label: '12/4 이전', text: '미디어중국어 녹음 (1시간 30분)' },
+  { id: 't2', due: '2026-12-03', text: '노인상담 축어록' },
+  { id: 't3', due: '2026-12-04', text: '중국인 친구와 녹음 수정 (30분~1시간)' },
+  { id: 't4', due: '2026-12-04', text: '디지털리터러시 경과보고' },
+  { id: 't5', due: '2026-12-06', label: '12/5~6', text: '디지털리터러시 보고서 80% 완성' },
+  { id: 't6', due: '2026-12-11', text: '미디어중국어 쪽지시험', note: '준비 시간은 공부시간에 포함' },
+  { id: 't7', due: '2026-12-16', text: '디지털리터러시 보고서 마무리 및 제출' },
+];
+/* 이미 공부한 기록 (12/2 새벽 → 12/1로 인정) */
+const SEED_LOGS = { '2026-12-01_rm': { id: '2026-12-01_rm', date: '2026-12-01', sub: 'rm', min: 100, updatedAt: 0 } };
+
+const K = {
+  logs: 'finals2026.logs.v1', meta: 'finals2026.meta.v1', seeded: 'finals2026.seeded.v1',
+  cloud: 'finals2026.cloudUser.v1', outbox: 'finals2026.outbox.v1', ui: 'finals2026.ui.v1',
+};
+const Store = {
+  read(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  remove(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+
+/* =========================================================
+   2. 날짜 (한국 시간, 새벽 5시 전은 전날)
+   ========================================================= */
+const KST = 9 * 3600e3, CUTOFF = 5 * 3600e3, DAY = 864e5;
+const p2 = n => String(n).padStart(2, '0');
+const WEEKDAY = '일월화수목금토';
+function keyFromUTC(ms) { const d = new Date(ms); return `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`; }
+function todayKey() { return keyFromUTC(Date.now() + KST - CUTOFF); }
+function isDawn() { const h = new Date(Date.now() + KST).getUTCHours(); return h < 5; }
+function kd(k) { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); }
+function addDays(k, n) { return keyFromUTC(kd(k) + n * DAY); }
+function diffDays(a, b) { return Math.round((kd(b) - kd(a)) / DAY); }
+function fmtDate(k) { const d = new Date(kd(k)); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAY[d.getUTCDay()]})`; }
+function fmtDateLong(k) { const d = new Date(kd(k)); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WEEKDAY[d.getUTCDay()]})`; }
+function availDays(from, to) { let n = 0; for (let k = from; k <= to; k = addDays(k, 1)) if (!OFF_DAYS.has(k)) n++; return n; }
+function weekOf(k) { return k <= WEEKS[0].end ? WEEKS[0] : k <= WEEKS[1].end ? WEEKS[1] : WEEKS[2]; }
+
+function fmt(m) { m = Math.round(m); if (m <= 0) return '0m'; const h = Math.floor(m / 60), r = m % 60; return !h ? `${r}m` : r ? `${h}h ${r}m` : `${h}h`; }
+const ceil5 = m => Math.ceil(m / 5) * 5;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* =========================================================
+   3. 상태
+   ========================================================= */
+const S = { logs: {}, meta: null, ui: Store.read(K.ui, {}) || {} };
+S.ui.sub = SUB[S.ui.sub] ? S.ui.sub : 'rm';
+S.ui.open = S.ui.open || {};
+let pickedDate = null;   // null = 오늘
+let editing = null;      // 수정 중인 기록 id
+
+function normMeta(m) {
+  m = m && typeof m === 'object' ? m : {};
+  const targets = {};
+  for (const s of SUBJECTS) {
+    const t = (m.targets || {})[s.id] || {};
+    const base = Number(t.base) > 0 ? Number(t.base) : DEFAULT_TARGETS[s.id].base;
+    const max = Number(t.max) > 0 ? Number(t.max) : DEFAULT_TARGETS[s.id].max;
+    targets[s.id] = { base, max: Math.max(max, base) };
+  }
+  const tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
+  return { targets, tasks, updatedAt: Number(m.updatedAt) || 0 };
+}
+function loadLocal() {
+  let logs = Store.read(K.logs, null);
+  if (!logs) {
+    logs = Store.read(K.seeded, false) ? {} : JSON.parse(JSON.stringify(SEED_LOGS));
+    Store.write(K.logs, logs); Store.write(K.seeded, true);
+  }
+  S.logs = logs;
+  S.meta = normMeta(Store.read(K.meta, null));
+}
+const saveLogs = () => Store.write(K.logs, S.logs);
+const saveMeta = () => Store.write(K.meta, S.meta);
+const saveUI = () => Store.write(K.ui, S.ui);
+
+/* --- 기록 변경 (모든 변경은 여기를 거침) --- */
+function setLog(date, sub, min) {
+  const id = `${date}_${sub}`;
+  min = Math.max(0, Math.round(min));
+  if (min <= 0) { delete S.logs[id]; Cloud.send({ k: 'del', id }); }
+  else { const l = { id, date, sub, min, updatedAt: Date.now() }; S.logs[id] = l; Cloud.send({ k: 'put', l }); }
+  saveLogs(); render();
+}
+function addMinutes(sub, date, delta) {
+  const id = `${date}_${sub}`, prev = S.logs[id] ? S.logs[id].min : 0;
+  setLog(date, sub, prev + delta);
+  toast(`${SUB[sub].name} · ${fmtDate(date)} +${fmt(delta)}`, () => setLog(date, sub, prev));
+}
+function commitMeta() {
+  S.meta.updatedAt = Date.now();
+  saveMeta(); Cloud.send({ k: 'meta', m: S.meta }); render();
+}
+
+/* =========================================================
+   4. 계산
+   ========================================================= */
+function subjStats(s, today) {
+  const t = S.meta.targets[s.id], baseM = t.base * 60, maxM = t.max * 60;
+  let total = 0, todayM = 0;
+  for (const l of Object.values(S.logs)) if (l.sub === s.id) { total += l.min; if (l.date === today) todayM += l.min; }
+  const ended = today > s.exam, examToday = today === s.exam;
+  const days = ended || examToday ? 0 : availDays(today, addDays(s.exam, -1));
+  const remain = Math.max(0, baseM - total);
+  const remainStart = Math.max(0, baseM - (total - todayM));      // 오늘 시작할 때 남아 있던 양
+  const todayOk = days > 0 && !OFF_DAYS.has(today);
+  const daily = days > 0 ? remainStart / days : 0;
+  const rec = todayOk && remainStart > 0 ? ceil5(daily) : 0;      // 오늘 권장
+  const todayLeft = Math.max(0, rec - todayM);
+  return { t, baseM, maxM, total, todayM, ended, examToday, days, remain, daily, rec, todayLeft, dd: diffDays(today, s.exam) };
+}
+
+/* =========================================================
+   5. 화면
+   ========================================================= */
+function bar(total, baseM, maxM, color, big) {
+  const scale = Math.max(maxM, total) || 1;
+  const a = Math.min(total, baseM) / scale * 100, b = Math.max(0, total - baseM) / scale * 100, mk = baseM / scale * 100;
+  return `<div class="bar${big ? ' big' : ''}"><i style="width:${a}%;background:${color}"></i>${b ? `<i class="bonus" style="left:${a}%;width:${b}%"></i>` : ''}<s style="left:${mk}%"></s></div>`;
+}
+function render() {
+  const today = todayKey();
+  const stats = Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, today)]));
+  renderTop(today, stats);
+  renderSubjects(stats);
+  renderWeek(today);
+  renderInput(today);
+  renderTasks(today);
+  renderLogs();
+}
+
+function renderTop(today, st) {
+  const wk = weekOf(today);
+  const next = SUBJECTS.filter(s => s.exam >= today).sort((a, b) => a.exam.localeCompare(b.exam))[0];
+  let nextTxt = '';
+  if (next) { const d = diffDays(today, next.exam), same = SUBJECTS.filter(s => s.exam === next.exam).map(s => s.name).join(', ');
+    nextTxt = d === 0 ? ` · 오늘 시험: ${same}` : ` · 다음 시험 ${same} D-${d}`; }
+  else nextTxt = ' · 모든 시험 끝! 수고했어요';
+  $('#subline').textContent = `${fmtDateLong(today)} · ${wk.n}주차${nextTxt}`;
+
+  let base = 0, max = 0, total = 0, rec = 0, todayM = 0, left = 0, remain = 0;
+  for (const s of SUBJECTS) { const x = st[s.id]; base += x.baseM; max += x.maxM; total += x.total; rec += x.rec; todayM += x.todayM; left += x.todayLeft; remain += x.remain; }
+  const off = OFF_DAYS.has(today);
+  const leftCell = off ? `<div class="stat"><span>오늘</span><b>쉬는 날</b></div>`
+    : rec > 0 && left === 0 ? `<div class="stat hl"><span>오늘 몫</span><b>채웠어요 ✓</b></div>`
+    : `<div class="stat hl"><span>오늘 남은 몫</span><b>${fmt(left)}</b></div>`;
+  const pct = Math.round(total / base * 100);
+  $('#topBody').innerHTML = `
+    <div class="stats">
+      <div class="stat"><span>오늘 권장</span><b>${fmt(rec)}</b></div>
+      <div class="stat"><span>오늘 공부</span><b>${fmt(todayM)}</b></div>
+      ${leftCell}
+      <div class="stat"><span>남은 기본 목표</span><b>${remain ? fmt(remain) : '달성 ✓'}</b></div>
+    </div>
+    <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 기본 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
+    ${bar(total, base, max, 'var(--accent)', true)}
+    <div class="bar-scale"><em style="left:${base / Math.max(max, total) * 100}%">기본 ${fmt(base)}</em><em style="left:calc(100% - 22px)">${fmt(Math.max(max, total))}</em></div>
+    ${isDawn() ? `<p class="dawn">지금은 새벽 5시 전이라 ${fmtDate(today)} 기록으로 들어가요.</p>` : ''}`;
+}
+
+function renderSubjects(st) {
+  const order = [...SUBJECTS].sort((a, b) => (st[a.id].ended - st[b.id].ended));
+  $('#subjList').innerHTML = order.map(s => {
+    const x = st[s.id], pct = Math.round(x.total / x.baseM * 100);
+    const amt = `<span class="amt"><b>${fmt(x.total)}</b> / ${fmt(x.baseM)}</span>`;
+    if (x.ended) {
+      const open = !!S.ui.open[s.id];
+      return `<div class="subj ended${open ? ' open' : ''}" data-toggle="${s.id}" style="--c:${s.color}">
+        <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span><span class="dd done">시험 끝</span>${amt}</div>
+        ${open ? bar(x.total, x.baseM, x.maxM, s.color) + `<div class="subj-foot"><span>기본 목표의 ${pct}%</span>${x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : ''}</div>` : ''}
+      </div>`;
+    }
+    const chip = x.examToday ? '<span class="dd today">오늘 시험</span>' : `<span class="dd${x.dd <= 2 ? ' soon' : ''}">D-${x.dd}</span>`;
+    let left, right;
+    if (x.remain === 0) {
+      left = `<span class="ok">기본 목표 달성 ✓</span>`;
+      right = x.total > x.baseM ? `<span class="ok">추가 성취 +${fmt(x.total - x.baseM)}</span>` : '';
+    } else if (x.examToday) {
+      left = `<span>남은 ${fmt(x.remain)}</span>`; right = `<span class="tl">시험 잘 보고 와요</span>`;
+    } else {
+      left = `<span>남은 ${fmt(x.remain)} · 하루 평균 ${fmt(ceil5(x.daily))} (${x.days}일)</span>`;
+      right = OFF_DAYS.has(todayKey()) ? `<span class="muted">오늘은 쉬는 날</span>`
+        : x.todayLeft > 0 ? `<span class="tl">오늘 ${fmt(x.todayLeft)} 남음</span>` : `<span class="ok">오늘 몫 완료 ✓</span>`;
+    }
+    return `<div class="subj" style="--c:${s.color}">
+      <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span>${chip}<small class="muted">${fmtDate(s.exam)}</small>${amt}</div>
+      ${bar(x.total, x.baseM, x.maxM, s.color)}
+      <div class="subj-foot">${left}${right}</div>
+    </div>`;
+  }).join('');
+}
+
+function weekActual(w) {
+  const by = {}; let total = 0;
+  for (const l of Object.values(S.logs)) if (weekOf(l.date) === w) { by[l.sub] = (by[l.sub] || 0) + l.min; total += l.min; }
+  return { by, total };
+}
+function renderWeek(today) {
+  const w = weekOf(today), act = weekActual(w);
+  const planTotal = Object.values(w.plan).reduce((a, b) => a + b, 0);
+  $('#weekTitle').textContent = `${w.n}주차 추천 (${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')})`;
+  const rows = SUBJECTS.filter(s => w.plan[s.id] || act.by[s.id]).map(s => {
+    const p = (w.plan[s.id] || 0) * 60, a = act.by[s.id] || 0;
+    return `<div class="wk-row" style="--c:${s.color}"><span class="n"><span class="dot"></span>${s.name}</span>
+      ${bar(a, p || a, p || a, s.color)}<span class="v">${fmt(a)} / ${p ? fmt(p) : '-'}</span></div>`;
+  }).join('');
+  $('#weekBody').innerHTML = rows + `<div class="wk-sum"><span>이번 주 공부 <b>${fmt(act.total)}</b></span><span class="muted">추천 ${planTotal}h · 일평균 ${fmt(planTotal * 60 / w.days)}</span></div>
+    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 위의 과목별 하루 평균에만 조용히 반영돼요.</p>`;
+}
+function openPlan() {
+  const today = todayKey(), cur = weekOf(today);
+  const acts = WEEKS.map(weekActual);
+  const th = WEEKS.map(w => `<th class="${w === cur ? 'cur-wk' : ''}">${w.n}주차<small>${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')}</small></th>`).join('');
+  const body = SUBJECTS.map(s => `<tr><td><span style="display:inline-flex;gap:6px;align-items:center;--c:${s.color}"><span class="dot"></span>${s.name}</span></td>${
+    WEEKS.map((w, i) => { const p = w.plan[s.id], a = acts[i].by[s.id] || 0;
+      return `<td class="${w === cur ? 'cur-wk' : ''}">${p ? p + 'h' : '-'}${a ? `<small>실제 ${fmt(a)}</small>` : ''}</td>`; }).join('')}</tr>`).join('');
+  const sum = WEEKS.map((w, i) => { const p = Object.values(w.plan).reduce((a, b) => a + b, 0);
+    return `<td class="${w === cur ? 'cur-wk' : ''}">${p}h<small>실제 ${fmt(acts[i].total)}</small></td>`; }).join('');
+  const days = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${w.days}일</td>`).join('');
+  const avg = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${fmt(Object.values(w.plan).reduce((a, b) => a + b, 0) * 60 / w.days)}</td>`).join('');
+  openModal(`<h3>주차별 추천 시간표</h3>
+    <table class="plan"><thead><tr><th>과목</th>${th}</tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><td>주간 추천</td>${sum}</tr><tr><td style="font-weight:400">공부 가능 일수</td>${days}</tr><tr><td style="font-weight:400">일평균 추천</td>${avg}</tr></tfoot></table>
+    <p class="wk-note">1주차는 12/3 제외, 3주차는 시험 당일(12/18) 제외. 계획은 참고용이고, 실제 계산은 과목별 남은 시간 기준이에요.</p>
+    <div class="acts"><button class="btn pri" data-close>닫기</button></div>`);
+}
+
+function renderInput(today) {
+  const date = pickedDate || today;
+  $('#chips').innerHTML = SUBJECTS.map(s => `<button type="button" class="chip${s.id === S.ui.sub ? ' on' : ''}${today > s.exam ? ' ended' : ''}" data-sub="${s.id}" style="--c:${s.color}"><span class="dot"></span>${s.name}</button>`).join('');
+  const di = $('#dateInput'); if (document.activeElement !== di) di.value = date;
+  $('#dToday').style.visibility = date === today ? 'hidden' : 'visible';
+  const l = S.logs[`${date}_${S.ui.sub}`];
+  $('#curInfo').innerHTML = `${date === today ? '오늘' : fmtDate(date)} <b>${SUB[S.ui.sub].name}</b>: ${l ? `<b>${fmt(l.min)}</b>` : '아직 기록 없음'}${OFF_DAYS.has(date) ? ' <span class="muted">(쉬는 날로 잡은 날이지만 기록은 돼요)</span>' : ''}`;
+}
+
+function renderTasks(today) {
+  const list = [...S.meta.tasks].sort((a, b) => (!!a.done - !!b.done) || a.due.localeCompare(b.due));
+  $('#taskList').innerHTML = list.map(t => {
+    const d = diffDays(today, t.due);
+    const chip = t.done ? '<span class="dd done">완료</span>' : d > 0 ? `<span class="dd${d <= 1 ? ' soon' : ''}">D-${d}</span>` : d === 0 ? '<span class="dd today">오늘</span>' : '<span class="dd past">지난 일정</span>';
+    return `<li class="task${t.done ? ' is-done' : ''}"><label><input type="checkbox" data-task="${esc(t.id)}"${t.done ? ' checked' : ''}>
+      <span class="tx"><b>${esc(t.text)}</b><small>${esc(t.label || fmtDate(t.due))}${t.note ? ' · ' + esc(t.note) : ''}</small></span></label>
+      ${chip}<button type="button" class="x" data-deltask="${esc(t.id)}" title="삭제" aria-label="삭제">×</button></li>`;
+  }).join('') || '<li class="empty">할 일이 없어요</li>';
+  const td = $('#tDate'); if (!td.value) td.value = today;
+}
+
+function renderLogs() {
+  const byDate = {};
+  for (const l of Object.values(S.logs)) (byDate[l.date] = byDate[l.date] || []).push(l);
+  const dates = Object.keys(byDate).sort().reverse();
+  if (!dates.length) { $('#logList').innerHTML = '<p class="empty">아직 기록이 없어요. 오른쪽에서 공부한 시간을 넣어 보세요.</p>'; return; }
+  const idx = Object.fromEntries(SUBJECTS.map((s, i) => [s.id, i]));
+  $('#logList').innerHTML = '<div class="logs-grid">' + dates.map(d => {
+    const ls = byDate[d].sort((a, b) => idx[a.sub] - idx[b.sub]);
+    const sum = ls.reduce((a, l) => a + l.min, 0);
+    return `<div class="day"><div class="day-h"><span><b>${fmtDate(d)}</b> · ${weekOf(d).n}주차</span><span>합계 <b>${fmt(sum)}</b></span></div>${ls.map(l => {
+      const s = SUB[l.sub] || { name: l.sub, color: '#999' };
+      if (editing === l.id) {
+        return `<form class="log edit" data-editform="${esc(l.id)}" style="--c:${s.color}"><span class="dot"></span><span class="nm">${s.name}</span>
+          <input type="number" name="h" min="0" max="24" value="${Math.floor(l.min / 60)}">시간
+          <input type="number" name="m" min="0" max="59" value="${l.min % 60}">분
+          <button class="btn sm pri" type="submit">저장</button><button class="btn sm danger" type="button" data-dellog="${esc(l.id)}">삭제</button><button class="btn sm ghost" type="button" data-cancel>취소</button></form>`;
+      }
+      return `<div class="log" style="--c:${s.color}"><span class="dot"></span><span class="nm">${s.name}</span><button type="button" class="btn sm ghost t" data-edit="${esc(l.id)}">${fmt(l.min)} ✎</button></div>`;
+    }).join('')}</div>`;
+  }).join('') + '</div>';
+}
+
+/* --- 모달 · 토스트 --- */
+function openModal(html) {
+  closeModal();
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'modal';
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-close]')) closeModal(); });
+  document.body.appendChild(bg);
+  return bg;
+}
+function closeModal() { const m = $('#modal'); if (m) m.remove(); }
+let toastTimer = null;
+function toast(msg, undo) {
+  const old = $('.toast'); if (old) old.remove();
+  clearTimeout(toastTimer);
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button">되돌리기</button>' : ''}`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), undo ? 7000 : 4000);
+}
+
+function openTargets() {
+  const rows = SUBJECTS.map(s => { const t = S.meta.targets[s.id];
+    return `<tr><td>${s.name}</td><td><input type="number" step="0.5" min="0.5" name="b_${s.id}" value="${t.base}"> h</td><td><input type="number" step="0.5" min="0.5" name="m_${s.id}" value="${t.max}"> h</td></tr>`; }).join('');
+  const m = openModal(`<h3>과목별 목표 수정</h3><form id="tgForm"><table class="tg"><tr><td class="muted">과목</td><td class="muted">기본 목표</td><td class="muted">최대</td></tr>${rows}</table>
+    <p class="wk-note">기본 목표에 도달하면 '달성'으로 표시되고, 그 이후는 추가 성취로 쌓여요.</p>
+    <div class="acts"><button type="button" class="btn ghost" id="tgReset">처음 값으로</button><button type="button" class="btn" data-close>취소</button><button class="btn pri" type="submit">저장</button></div></form>`);
+  m.querySelector('#tgReset').onclick = () => { for (const s of SUBJECTS) { m.querySelector(`[name=b_${s.id}]`).value = DEFAULT_TARGETS[s.id].base; m.querySelector(`[name=m_${s.id}]`).value = DEFAULT_TARGETS[s.id].max; } };
+  m.querySelector('#tgForm').onsubmit = e => {
+    e.preventDefault();
+    for (const s of SUBJECTS) {
+      const b = parseFloat(m.querySelector(`[name=b_${s.id}]`).value), x = parseFloat(m.querySelector(`[name=m_${s.id}]`).value);
+      S.meta.targets[s.id] = { base: b > 0 ? b : DEFAULT_TARGETS[s.id].base, max: Math.max(x > 0 ? x : 0, b > 0 ? b : DEFAULT_TARGETS[s.id].base) };
+    }
+    closeModal(); commitMeta(); toast('목표를 바꿨어요');
+  };
+}
+
+/* =========================================================
+   6. 이벤트
+   ========================================================= */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const chip = t.closest('[data-sub]'); if (chip) { S.ui.sub = chip.dataset.sub; saveUI(); render(); return; }
+  const add = t.closest('[data-add]'); if (add) { addMinutes(S.ui.sub, pickedDate || todayKey(), +add.dataset.add); return; }
+  const tog = t.closest('[data-toggle]'); if (tog) { const id = tog.dataset.toggle; S.ui.open[id] = !S.ui.open[id]; saveUI(); render(); return; }
+  const ed = t.closest('[data-edit]'); if (ed) { editing = ed.dataset.edit; renderLogs(); const f = document.querySelector('[data-editform] input'); if (f) f.focus(); return; }
+  if (t.closest('[data-cancel]')) { editing = null; renderLogs(); return; }
+  const dl = t.closest('[data-dellog]');
+  if (dl) { const l = S.logs[dl.dataset.dellog]; editing = null; if (!l) return;
+    const prev = l.min; setLog(l.date, l.sub, 0);
+    toast(`${SUB[l.sub].name} · ${fmtDate(l.date)} 기록을 지웠어요`, () => setLog(l.date, l.sub, prev)); return; }
+  const dt = t.closest('[data-deltask]');
+  if (dt) { const i = S.meta.tasks.findIndex(x => x.id === dt.dataset.deltask); if (i < 0) return;
+    const [rm] = S.meta.tasks.splice(i, 1); commitMeta();
+    toast(`'${rm.text}' 삭제`, () => { S.meta.tasks.push(rm); commitMeta(); }); return; }
+});
+document.addEventListener('change', e => {
+  const cb = e.target.closest('[data-task]');
+  if (cb) { const tk = S.meta.tasks.find(x => x.id === cb.dataset.task); if (tk) { tk.done = cb.checked; commitMeta(); } }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-editform]');
+  if (f) { e.preventDefault(); const l = S.logs[f.dataset.editform]; editing = null; if (!l) return renderLogs();
+    const min = (parseInt(f.h.value) || 0) * 60 + (parseInt(f.m.value) || 0), prev = l.min;
+    if (min === prev) return renderLogs();
+    setLog(l.date, l.sub, min);
+    toast(`${SUB[l.sub].name} · ${fmtDate(l.date)} ${fmt(prev)} → ${fmt(min)}`, () => setLog(l.date, l.sub, prev)); }
+});
+$('#customForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const min = (parseInt($('#cH').value) || 0) * 60 + (parseInt($('#cM').value) || 0);
+  if (min <= 0) { toast('시간을 입력해 주세요'); return; }
+  addMinutes(S.ui.sub, pickedDate || todayKey(), min);
+  $('#cH').value = ''; $('#cM').value = '';
+});
+$('#taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#tText').value.trim(), due = $('#tDate').value || todayKey();
+  if (!text) return;
+  S.meta.tasks.push({ id: 'c' + uid(), due, text, done: false });
+  $('#tText').value = ''; commitMeta();
+});
+function setPicked(k) { const today = todayKey(); pickedDate = !k || k === today ? null : k; render(); }
+$('#dateInput').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setPicked(e.target.value); });
+$('#dPrev').onclick = () => setPicked(addDays(pickedDate || todayKey(), -1));
+$('#dNext').onclick = () => setPicked(addDays(pickedDate || todayKey(), 1));
+$('#dToday').onclick = () => setPicked(null);
+$('#openPlan').onclick = openPlan;
+$('#editTargets').onclick = openTargets;
+$('#accountBtn').onclick = openAccount;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); if (editing) { editing = null; renderLogs(); } } });
+let lastDay = null;
+function tick() { const d = todayKey(); if (d !== lastDay) { lastDay = d; render(); } else renderTop(d, Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, d)]))); }
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* =========================================================
+   7. 구글 로그인 & 동기화 — 화면 쪽 연결부
+   - time-planting과 같은 Firebase 프로젝트를 씁니다.
+   - 클라우드 구조: users/{uid}/finalsLogs/{날짜_과목}, users/{uid}/finalsMeta/main
+   - 로그인하지 않았거나 파일로 열면 이 기기(localStorage)에만 저장됩니다.
+   ========================================================= */
+const Cloud = {
+  api: null, user: null, status: 'loading', reason: '', error: '',
+  get on() { return !!(this.api && this.user); },
+  get mirrored() { return !!Store.read(K.cloud, null); },
+  send(op) {
+    if (this.on) return this.run(op);
+    if (!this.mirrored) return;
+    const key = o => o.k === 'meta' ? 'meta' : 'log:' + (o.k === 'put' ? o.l.id : o.id);
+    const q = (Store.read(K.outbox, []) || []).filter(o => key(o) !== key(op));
+    q.push(op); Store.write(K.outbox, q);
+  },
+  run(op) { const a = this.api; if (op.k === 'put') a.putLog(op.l); else if (op.k === 'del') a.delLog(op.id); else if (op.k === 'meta') a.putMeta(op.m); },
+  flush() { const q = Store.read(K.outbox, []) || []; Store.remove(K.outbox); q.forEach(o => this.run(o)); },
+  set(p) { Object.assign(this, p); renderAccount(); }
+};
+const G_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
+const SYNC_TEXT = { synced: '동기화됨', syncing: '동기화 중', offline: '오프라인', error: '확인 필요', loading: '연결 중' };
+function renderAccount() {
+  const b = $('#accountBtn'), c = Cloud;
+  b.className = 'acc';
+  if (c.user) {
+    const name = c.user.displayName || c.user.email || '내 계정';
+    const dot = { synced: 'ok', offline: 'off', error: 'err' }[c.status] || 'busy';
+    b.innerHTML = (c.user.photoURL ? `<img src="${esc(c.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc(name.slice(0, 1))}</span>`) +
+      `<span class="st ${dot}"></span><span>${SYNC_TEXT[c.status] || '동기화 중'}</span>`;
+  } else if (c.status === 'loading') { b.innerHTML = '<span class="st busy"></span><span>연결 중</span>'; }
+  else if (c.status === 'unavailable') { b.innerHTML = '<span class="st off"></span><span>이 기기에만 저장</span>'; b.classList.add('off'); }
+  else { b.innerHTML = `${G_ICON}<span>구글 로그인</span>`; }
+}
+function cloudErrorText(e) {
+  const code = (e && e.code) || '';
+  if (code === 'auth/unauthorized-domain') return `이 주소(${location.hostname})가 Firebase에 등록되지 않았어요. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인에 추가해 주세요.`;
+  if (code === 'auth/network-request-failed' || code === 'unavailable') return '인터넷 연결을 확인해 주세요. 연결되면 자동으로 다시 맞춰져요.';
+  if (code === 'permission-denied') return 'Firestore 보안 규칙이 이 페이지의 저장 위치(users/{uid}/finalsLogs, finalsMeta)를 막고 있어요. 규칙에 match /users/{userId}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == userId; } 를 넣어 주세요.';
+  return `문제가 생겼어요. (${code || (e && e.message) || '알 수 없는 오류'})`;
+}
+function openAccount() {
+  const c = Cloud;
+  if (c.user) {
+    const m = openModal(`<h3>${esc(c.user.displayName || '내 계정')}</h3><p>${esc(c.user.email || '')}</p>
+      <p class="muted">${c.status === 'error' ? esc(c.error) : `상태: ${SYNC_TEXT[c.status] || '동기화 중'} · 같은 계정으로 로그인한 폰 · 컴퓨터에서 기록이 이어져요.`}</p>
+      <div class="acts"><button class="btn danger" id="outBtn">로그아웃</button><button class="btn pri" data-close>닫기</button></div>`);
+    m.querySelector('#outBtn').onclick = () => c.api.signOut();
+  } else if (c.status === 'unavailable') {
+    openModal(`<h3>구글 로그인</h3><p>${c.reason === 'file' ? '파일을 직접 열면 구글 로그인을 쓸 수 없어요.' : '로그인 기능을 불러오지 못했어요.'}</p>
+      <p class="muted">인터넷 주소(https://…)로 올린 사이트에서 로그인하면 폰 · 컴퓨터의 기록이 하나로 이어져요. 지금은 이 기기에만 저장돼요.</p>
+      <div class="acts"><button class="btn pri" data-close>확인</button></div>`);
+  } else if (!c.api) { toast('로그인 기능을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.'); }
+  else { c.api.signIn(); }
+}
+window.FX = {
+  Cloud, cloudErrorText, toast,
+  alert: e => openModal(`<h3>로그인 설정을 확인해 주세요</h3><p>${esc(cloudErrorText(e))}</p><div class="acts"><button class="btn pri" data-close>확인</button></div>`),
+  local: () => ({ logs: S.logs, meta: S.meta }),
+  mirrorUid: () => Store.read(K.cloud, null),
+  setMirror: u => Store.write(K.cloud, u),
+  applyLogs(map) { S.logs = map; saveLogs(); if (editing && !S.logs[editing]) editing = null; render(); },
+  applyMeta(m) { S.meta = normMeta(m); saveMeta(); render(); },
+  clearLocal(reloadView) {
+    [K.logs, K.meta, K.cloud, K.outbox].forEach(k => Store.remove(k));
+    if (reloadView) { S.logs = {}; Store.write(K.logs, {}); S.meta = normMeta(null); render(); }
+  },
+};
+
+loadLocal();
+lastDay = todayKey();
+render();
+renderAccount();
+</script>
+<script type="module">
+/* =========================================================
+   8. Firebase 연결 (time-planting 프로젝트 재사용)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBb3xRFQQzneRHuXkzhGAdeAkHzn_HbfMo",
+  authDomain: "time-planting.firebaseapp.com",
+  projectId: "time-planting",
+  storageBucket: "time-planting.firebasestorage.app",
+  messagingSenderId: "344208565651",
+  appId: "1:344208565651:web:e4d4e2e3cb7fcdffd17466"
+};
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const FX = window.FX, Cloud = FX.Cloud;
+
+if (!/^https?:$/.test(location.protocol)) {
+  Cloud.set({ status: 'unavailable', reason: 'file' });
+} else {
+  try {
+    const [appMod, A, F] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
+    start(appMod.initializeApp(firebaseConfig), A, F);
+  } catch (e) {
+    console.error('[기말고사] Firebase를 불러오지 못했어요', e);
+    Cloud.set({ status: 'unavailable', reason: 'load' });
+  }
+}
+
+function start(app, A, F) {
+  const auth = A.getAuth(app);
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+  catch (e) { db = F.getFirestore(app); }
+  const provider = new A.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  let uid = null, unsubs = [];
+  const clean = o => JSON.parse(JSON.stringify(o));
+  const logsCol = () => F.collection(db, 'users', uid, 'finalsLogs');
+  const logDoc = id => F.doc(db, 'users', uid, 'finalsLogs', id);
+  const metaDoc = () => F.doc(db, 'users', uid, 'finalsMeta', 'main');
+  const fail = e => { console.error('[기말고사] 동기화 오류', e); Cloud.set({ status: 'error', error: FX.cloudErrorText(e) }); };
+  const stop = () => { unsubs.forEach(u => u()); unsubs = []; };
+  const statusFrom = m => !navigator.onLine ? 'offline' : (m.hasPendingWrites || m.fromCache) ? 'syncing' : 'synced';
+
+  const api = {
+    async signIn() {
+      try { await A.signInWithPopup(auth, provider); }
+      catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return A.signInWithRedirect(auth, provider);
+        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') FX.alert(e);
+      }
+    },
+    async signOut() {
+      try { await Promise.race([F.waitForPendingWrites(db), new Promise((_, rej) => setTimeout(() => rej(new Error('pending')), 5000))]); }
+      catch (e) { FX.toast('아직 서버로 보내지 못한 기록이 있어요. 인터넷에 연결한 뒤 다시 로그아웃해 주세요.'); return; }
+      stop(); await A.signOut(auth); FX.clearLocal(false); location.reload();
+    },
+    putLog: l => F.setDoc(logDoc(l.id), clean(l)).catch(fail),
+    delLog: id => F.deleteDoc(logDoc(id)).catch(fail),
+    putMeta: m => F.setDoc(metaDoc(), clean(m)).catch(fail),
+  };
+
+  /** 이 기기에서 처음 로그인할 때: 로그인 전 기록을 계정과 합침 (같은 날짜·과목은 더 최근에 고친 쪽) */
+  async function firstMerge() {
+    let cl, cm;
+    try { [cl, cm] = await Promise.all([F.getDocsFromServer(logsCol()), F.getDocFromServer(metaDoc())]); }
+    catch (e) { if (e && e.code === 'permission-denied') throw e; [cl, cm] = await Promise.all([F.getDocs(logsCol()), F.getDoc(metaDoc())]); }
+    const cloud = {}; cl.forEach(d => { cloud[d.id] = d.data(); });
+    const started = cm.exists(), L = FX.local(), b = F.writeBatch(db); let n = 0;
+    for (const l of Object.values(L.logs || {})) {
+      if (!l.updatedAt && started) continue;          // 미리 채운 기록은 계정에 처음 한 번만
+      const c = cloud[l.id];
+      if (!c || (l.updatedAt || 0) > (c.updatedAt || 0)) { b.set(logDoc(l.id), clean(l)); n++; }
+    }
+    if (!started || (L.meta.updatedAt || 0) > (cm.data().updatedAt || 0)) { b.set(metaDoc(), clean(L.meta)); n++; }
+    if (n) await b.commit();
+  }
+
+  function listen() {
+    let first = true;
+    unsubs.push(F.onSnapshot(logsCol(), { includeMetadataChanges: true }, snap => {
+      Cloud.set({ status: statusFrom(snap.metadata) });
+      if (snap.metadata.fromCache && snap.empty) return;
+      if (!first && !snap.docChanges().length) return;
+      first = false;
+      const map = {}; snap.forEach(d => { map[d.id] = d.data(); });
+      FX.applyLogs(map);
+    }, fail));
+    unsubs.push(F.onSnapshot(metaDoc(), snap => { if (snap.exists()) FX.applyMeta(snap.data()); }, fail));
+  }
+
+  A.getRedirectResult(auth).catch(e => FX.alert(e));
+  A.onAuthStateChanged(auth, async user => {
+    stop();
+    if (!user) { uid = null; Cloud.set({ user: null, api, status: 'signedout' }); return; }
+    uid = user.uid;
+    Cloud.set({ user: { displayName: user.displayName, email: user.email, photoURL: user.photoURL }, api, status: 'syncing', error: '' });
+    try {
+      const mirror = FX.mirrorUid();
+      if (mirror !== uid) {
+        if (mirror) FX.clearLocal(true);   // 다른 계정의 사본이면 비움
+        else await firstMerge();
+        if (uid !== user.uid) return;
+        FX.setMirror(uid);
+      } else Cloud.flush();
+    } catch (e) { fail(e); return; }
+    listen();
+  });
+  const net = () => { if (Cloud.user && Cloud.status !== 'error') Cloud.set({ status: navigator.onLine ? 'syncing' : 'offline' }); };
+  window.addEventListener('online', net);
+  window.addEventListener('offline', net);
+}
+</script>
+</body>
+</html>
