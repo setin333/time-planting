@@ -906,7 +906,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.4.3 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.4.4 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -3166,7 +3166,7 @@ const ACH = [
   { id:'note',   name:'기록하기',    icon:'pen', tiers:[T(1, 10, '식물에 처음 이름 붙이기', 'named'), T(10, 30, '메모 10개 남기기', 'memo')] },
   { id:'h_rareday', name:'희귀한 하루', icon:'secret', hidden:true, tiers:[T(2, 30, '하루에 희귀 식물 2개 만나기', 'rareDay')] },
   { id:'h_mint',    name:'사과 향 이름표', icon:'secret', hidden:true, tiers:[T(1, 30, '애플민트에 이름 붙이기', 'mintName')] },
-  { id:'h_lucky',   name:'겹친 행운', icon:'secret', hidden:true, tiers:[T(1, 30, '대박과 희귀를 한 번에', 'luckyRare')] }
+  { id:'h_lucky',   name:'겹친 행운', icon:'secret', hidden:true, tiers:[T(1, 100, '대박과 희귀를 한 번에', 'luckyRare')] }
 ];
 /** 업적에 쓰는 기록 모음 */
 function achStats() {
@@ -3218,7 +3218,7 @@ function claimAchUI(keys, from) {
   refreshAll();
 }
 /** 새로 달성한 업적 알림 (기기마다 본 것을 기억) */
-const ACH_SEEN = 'studyGarden.achSeen.v1';
+let achBase = null, achBaseWho = null;   // 이번에 연 페이지에서 이미 달성돼 있던 업적
 function checkAch() {
   const done = achTiers().flatMap(x => x.tiers.filter(t => t.done).map(t => ({ ...t, a: x.a })));
   const claimable = done.filter(t => !t.claimed).length;
@@ -3227,11 +3227,11 @@ function checkAch() {
   // 로그인 중이면 계정의 기록과 장부(받은 보상)가 모두 도착한 뒤에만 알림 — 그 전에는 받은 업적도 '새로 달성'처럼 보임
   const ready = !Cloud.user || (cloudLoaded.who === Cloud.user && cloudLoaded.rec && cloudLoaded.led && Cloud.status === 'synced');
   if (!ready) return;
-  let seen = null;
-  try { seen = JSON.parse(localStorage.getItem(ACH_SEEN) || 'null'); } catch (e) { seen = null; }
-  const fresh = seen ? done.filter(t => !t.claimed && !seen.includes(t.key)) : [];   // 이 기기에서 처음이면 조용히 기억만
-  // 본 목록은 늘리기만 함 (로그아웃으로 기록이 비어도 줄이지 않음)
-  try { localStorage.setItem(ACH_SEEN, JSON.stringify([...new Set([...(seen || []), ...done.map(t => t.key)])])); } catch (e) { /* 저장 못 해도 괜찮음 */ }
+  // 알림은 '지금 막 달성한 순간'에만: 페이지를 열거나 로그인했을 때 이미 달성돼 있던 업적은 조용히 기준으로만 삼음
+  const who = Cloud.user || 'guest';
+  if (!achBase || achBaseWho !== who) { achBase = new Set(done.map(t => t.key)); achBaseWho = who; return; }
+  const fresh = done.filter(t => !achBase.has(t.key));
+  done.forEach(t => achBase.add(t.key));
   if (!fresh.length) return;
   const one = fresh[0];
   showAchPop(fresh.length > 1 ? `업적 ${fresh.length}개 달성!` : `업적 달성! ${one.a.name}${one.a.tiers.length > 1 ? ` ${one.i + 1}단계` : ''}`);
