@@ -170,17 +170,21 @@ button{font-family:inherit;color:inherit}
 .pc-meta b{color:var(--green-dd)}
 /* 같은 시간 식물 넘기기 · 고정 */
 .slot-wrap{position:relative;display:flex;min-width:0}
-.slot-wrap > .plant-card{flex:1 1 auto;min-width:0;padding-right:26px}
-.slot-arrow{position:absolute;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:1px solid var(--line-d);background:rgba(255,253,247,.94);color:var(--ink-2);display:grid;place-items:center;padding:0;cursor:pointer;z-index:2;box-shadow:0 1px 2px rgba(80,62,30,.12)}
-.slot-arrow svg{width:13px;height:13px}
-.slot-arrow.prev{left:3px}
-.slot-arrow.next{right:3px}
-.slot-arrow:hover:not(:disabled){background:var(--beige)}
-.slot-arrow:disabled{opacity:.3;cursor:not-allowed}
-.slot-pin{position:absolute;top:-8px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:2px;font:inherit;font-size:10px;line-height:1.5;border-radius:999px;padding:0 7px 0 5px;border:1px solid var(--green);background:#fffdf7;color:var(--green-dd);cursor:pointer}
+.slot-wrap > .plant-card{flex:1 1 auto;min-width:0}
+.slot-wrap.editing > .plant-card .pc-info{margin-bottom:17px}
+.slot-edit{position:absolute;right:4px;bottom:4px;z-index:2;width:19px;height:19px;border-radius:50%;border:0;padding:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.slot-edit svg{width:12px;height:12px}
+.slot-edit:hover{color:var(--green-dd);background:var(--beige)}
+.slot-edit[aria-pressed="true"]{background:var(--green);color:#fff}
+.slot-nav{position:absolute;left:63px;bottom:6px;z-index:2;display:flex;align-items:center;gap:1px}
+.slot-arrow{width:14px;height:16px;border:0;background:transparent;padding:0;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.slot-arrow:hover{color:var(--green-dd)}
+.slot-arrow svg{width:11px;height:11px}
+.slot-dots{display:flex;gap:4px}
+.slot-dots i{width:5px;height:5px;border-radius:50%;background:var(--beige-d)}
+.slot-dots i.on{background:var(--green);width:12px;border-radius:3px}
+.slot-pin{position:absolute;top:-8px;right:8px;z-index:3;display:inline-flex;align-items:center;gap:2px;font:inherit;font-size:10px;line-height:1.5;border-radius:999px;padding:0 7px 0 5px;border:0;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 1px 0 var(--green-d)}
 .slot-pin svg{width:10px;height:10px}
-.slot-pin.on{background:var(--green);color:#fff;cursor:default}
-.slot-wrap.busy .slot-pin{pointer-events:none;opacity:.6}
 .pc-meta svg{width:13px;height:13px}
 .pc-meta .dot-sep{color:var(--muted);margin:0 1px}
 .pc-meta .ltd{color:#b14a2f;font-weight:500}
@@ -942,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.5.2 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.5.3 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -2614,6 +2618,7 @@ function syncStageFromState() {
 
 /** 식물 고르기 카드 (보유하지 않은 모종은 잠금, 기간 한정은 표시) */
 let plantCardsSig = '';
+const PENCIL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderPlantCards() {
   const growing = isStudy(state.timer) ? state.timer.type : null;
@@ -2622,7 +2627,7 @@ function renderPlantCards() {
   const slotTypes = SLOTS.map(m => (growing && PLANTS[growing].minutes === m && !asSeasonal(growing) ? growing : viewSlot(m)) ||
     slotCandidates(m).filter(t => !isOwned(t)).sort((a, b) => PLANTS[a].price - PLANTS[b].price)[0]).filter(Boolean);
   const types = [...new Set([...slotTypes, ...ORDER.filter(t => asSeasonal(t)), ...(growing ? [growing] : [])])];
-  const sig = types.map(t => t + isOwned(t) + isRep(t)).join() + sel + !!growing + JSON.stringify(state.settings.slots || {}) + SLOTS.map(m => slotCandidates(m).filter(isOwned).length).join();
+  const sig = types.map(t => t + isOwned(t) + isRep(t)).join() + sel + !!growing + JSON.stringify(state.settings.slots || {}) + SLOTS.map(m => slotCandidates(m).filter(isOwned).length).join() + JSON.stringify(state.slotEdit || {});
   if (sig === plantCardsSig) return;
   plantCardsSig = sig;
   $('#plantList').innerHTML = types.map(type => {
@@ -2638,11 +2643,15 @@ function renderPlantCards() {
     // 같은 시간 식물을 2개 이상 가졌으면 ‹ › 로 넘기고, 넘긴 식물을 '고정'할 수 있음
     const m = P.minutes, many = !S && owned && slotCandidates(m).filter(isOwned).length > 1;
     if (!many) return card;
-    const fixed = slotPlant(m) === type;
-    return `<div class="slot-wrap${growing ? ' busy' : ''}">${card}
-      <button class="slot-arrow prev" type="button" data-slotnav="${m}:-1" aria-label="${m}분 이전 식물" ${growing ? 'disabled' : ''}>${CHEVRON_L}</button>
-      <button class="slot-arrow next" type="button" data-slotnav="${m}:1" aria-label="${m}분 다음 식물" ${growing ? 'disabled' : ''}>${CHEVRON_R}</button>
-      <button class="slot-pin${fixed ? ' on' : ''}" type="button" data-pin="${type}" aria-pressed="${fixed}" title="${fixed ? `${m}분 칸에 고정된 식물` : `${m}분 칸에 고정하기`}">${PIN_SVG}${fixed ? '고정됨' : '고정'}</button></div>`;
+    if (growing) return card;
+    const list = slotCandidates(m).filter(isOwned), idx = list.indexOf(type), open = !!(state.slotEdit && state.slotEdit[m]);
+    const pin = slotPlant(m) === type ? '' : `<button class="slot-pin" type="button" data-pin="${type}" title="${m}분 칸에 고정하기">${PIN_SVG}고정</button>`;
+    const nav = !open ? '' : `<span class="slot-nav">
+      <button class="slot-arrow" type="button" data-slotnav="${m}:-1" aria-label="${m}분 이전 식물">${CHEVRON_L}</button>
+      <span class="slot-dots" aria-label="${list.length}개 중 ${idx + 1}번째">${list.map((t, i) => `<i${i === idx ? ' class="on"' : ''}></i>`).join('')}</span>
+      <button class="slot-arrow" type="button" data-slotnav="${m}:1" aria-label="${m}분 다음 식물">${CHEVRON_R}</button></span>`;
+    return `<div class="slot-wrap${open ? ' editing' : ''}">${card}${nav}
+      <button class="slot-edit" type="button" data-slotedit="${m}" aria-pressed="${open}" aria-label="${m}분 식물 바꾸기">${PENCIL_SVG}</button>${pin}</div>`;
   }).join('');
 }
 function selectPlant(type) {
@@ -3642,7 +3651,9 @@ function init() {
     const nav = e.target.closest('[data-slotnav]');
     if (nav) { const [m, d] = nav.dataset.slotnav.split(':').map(Number); slotNav(m, d); return; }
     const pin = e.target.closest('[data-pin]');
-    if (pin) { if (pin.getAttribute('aria-pressed') !== 'true') fixSlot(pin.dataset.pin); return; }
+    if (pin) { fixSlot(pin.dataset.pin); plantCardsSig = ''; renderPlantCards(); return; }
+    const ed = e.target.closest('[data-slotedit]');
+    if (ed) { const m = +ed.dataset.slotedit; state.slotEdit = { ...(state.slotEdit || {}), [m]: !(state.slotEdit && state.slotEdit[m]) }; renderPlantCards(); return; }
     const card = e.target.closest('.plant-card'); if (!card) return;
     const type = card.dataset.type, P = PLANTS[type];
     if (isStudy(state.timer)) { toast('공부 중에는 식물을 바꿀 수 없어요.'); return; }
