@@ -582,7 +582,7 @@ button{font-family:inherit;color:inherit}
    도감
    ========================================================= */
 .dex-card{padding:24px 28px 28px}
-.dex-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dex-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .dex-head h2{font-family:var(--font-title);font-weight:400;font-size:26px;margin:0;letter-spacing:-.5px}
 .dex-progress{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
 .dex-meter{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px 8px;min-width:132px;font-size:12.5px;color:var(--ink-2)}
@@ -658,7 +658,20 @@ button{font-family:inherit;color:inherit}
 .sub-count{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#e0703a;border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center}
 .tab{position:relative}
 .tab-dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#e0703a;box-shadow:0 0 0 2px var(--paper)}
-.dex-grid[hidden],.ach-list[hidden]{display:none}
+.dex-grid[hidden],.ach-list[hidden],.ach-filter[hidden],.dex-pager[hidden]{display:none}
+.ach-filter{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.ach-filter button{border:1.5px solid var(--line-d);background:var(--card);color:var(--ink-2);font:inherit;font-size:13px;border-radius:999px;padding:4px 13px;cursor:pointer}
+.ach-filter button[aria-checked="true"]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.ach-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:26px 0;margin:0}
+.dex-pager{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px}
+.dex-pager .dex-nav{width:34px;height:34px}
+.dex-pager .dex-nav svg{width:18px;height:18px}
+.dex-pager .dex-nav:disabled{opacity:.35;cursor:default;transform:none}
+.pg-dot{min-width:32px;height:32px;border-radius:999px;border:0;background:transparent;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+.pg-dot.on{background:var(--beige);color:var(--ink);font-weight:700}
+.coin-line{display:flex;align-items:baseline;gap:8px}
+.stat-season{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--ink-2);font-weight:700}
+.stat-season .ico{width:15px;height:15px;align-self:center}
 .ach-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
 .ach{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
 .ach.ready{border-color:#f0d27a;background:linear-gradient(90deg,#fffbea,var(--card))}
@@ -841,7 +854,7 @@ button{font-family:inherit;color:inherit}
       </div>
       <div class="stat coin" title="식물을 다 키우면 코인을 받아요">
         <div class="stat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="#f2c94c" stroke="#d6a21c" stroke-width="1.4"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff1b8" stroke-width="1.1"/><path d="M12 16.6V11M12 11.2c0-1.9-1.4-2.9-3-2.9 0 1.7 1.3 2.9 3 2.9zM12 12.6c0-1.7 1.4-2.6 3-2.6 0 1.6-1.3 2.6-3 2.6z" fill="#b8860b" stroke="#b8860b" stroke-width=".9" stroke-linejoin="round"/></svg></div>
-        <div><small>내 코인</small><b id="statCoins">0</b></div>
+        <div><small>내 코인</small><span class="coin-line"><b id="statCoins">0</b><span class="stat-season" id="statSeason"></span></span></div>
       </div>
     </div>
 
@@ -893,7 +906,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.4.2 · 2026.11.27</span>
+          <span class="app-version">나의 공부 정원 v2.4.3 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -986,9 +999,14 @@ button{font-family:inherit;color:inherit}
         </div>
         <div class="dex-progress" id="dexProgress"></div>
       </div>
-      <p class="shop-desc" id="dexDesc">다 키운 식물은 도감에 등록돼요. 가끔 피는 희귀한 모습을 찾아보세요.</p>
+      <div class="ach-filter" id="achFilter" role="radiogroup" aria-label="업적 보기" hidden>
+        <button type="button" role="radio" data-af="todo">진행 중</button>
+        <button type="button" role="radio" data-af="all">모두 보기</button>
+        <button type="button" role="radio" data-af="done">달성 완료</button>
+      </div>
       <div class="dex-grid" id="dexGrid"></div>
       <div class="ach-list" id="achList" hidden></div>
+      <div class="dex-pager" id="dexPager" hidden></div>
     </section>
   </main>
 
@@ -2677,6 +2695,9 @@ function renderStats() {
   $('#statTime').textContent = fmtMinutes(sum.minutes);
   $('#statCount').textContent = `${sum.total}개`;
   $('#statCoins').textContent = state.wallet.coins.toLocaleString('ko-KR');
+  const curS = seasonOf(), sn = state.wallet.season[curS.id] || 0;
+  $('#statSeason').innerHTML = `${seasonIcon(curS.key)}${sn}`;
+  $('#statSeason').title = `${curS.coin} ${sn}개`;
   const mg = $('#miniGarden');
   if (!sum.total) mg.innerHTML = '<div class="mini-empty">공부를 마치면 이곳에 식물이 하나씩 심어져요.</div>';
   else {
@@ -3027,15 +3048,29 @@ function dexHint(type) {
 }
 const meter = (label, n, total, cls = '') =>
   `<div class="dex-meter ${cls}"><span>${label}</span><b>${n}/${total}</b><i style="--p:${(n / total).toFixed(3)}"></i></div>`;
+/* 도감 · 업적은 한 쪽에 9칸씩 */
+const DEX_PAGE = 9;
+function pageOf(kind, list) {
+  const pages = Math.max(1, Math.ceil(list.length / DEX_PAGE));
+  state.dexPage = state.dexPage || {};
+  const p = Math.min(Math.max(0, state.dexPage[kind] || 0), pages - 1);
+  state.dexPage[kind] = p;
+  const pager = $('#dexPager');
+  pager.hidden = pages < 2;
+  pager.innerHTML = pages < 2 ? '' : `<button class="dex-nav" type="button" data-page="-1" aria-label="이전 쪽" ${p === 0 ? 'disabled' : ''}>${CHEVRON_L}</button>
+    ${Array.from({ length: pages }, (_, i) => `<button class="pg-dot${i === p ? ' on' : ''}" type="button" data-page-to="${i}" aria-label="${i + 1}쪽"${i === p ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}
+    <button class="dex-nav" type="button" data-page="1" aria-label="다음 쪽" ${p === pages - 1 ? 'disabled' : ''}>${CHEVRON_R}</button>`;
+  return list.slice(p * DEX_PAGE, (p + 1) * DEX_PAGE);
+}
 function renderDex() {
   const ach = state.dexSub === 'ach';
   document.querySelectorAll('.subtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === (ach ? 'ach' : 'plants'))));
   $('#dexGrid').hidden = ach; $('#achList').hidden = !ach;
-  $('#dexDesc').textContent = ach ? '업적을 달성하면 여기서 보상을 받아요. 지난 기록도 모두 인정돼요.' : '다 키운 식물은 도감에 등록돼요. 가끔 피는 희귀한 모습을 찾아보세요.';
+  $('#achFilter').hidden = !ach;
   if (ach) { renderAch(); return; }
   const list = ORDER.filter(released), d = dexStats(), found = list.filter(t => d[t].count).length, rares = list.filter(t => d[t].rare).length;
   $('#dexProgress').innerHTML = meter('식물', found, list.length) + meter(`${SPARKLE_ICON}희귀`, rares, list.length, 'rare');
-  $('#dexGrid').innerHTML = list.map(t => {
+  $('#dexGrid').innerHTML = pageOf('plants', list).map(t => {
     const i = ORDER.indexOf(t);
     const P = PLANTS[t], e = d[t], on = e.count > 0, rv = !!e.rare && dexRareView.has(t);
     return `<div class="dex-item${on ? '' : ' unknown'}${isSeasonal(t) ? ' limited' : ''}${rv ? ' show-rare' : ''}" role="button" tabindex="0" data-dex="${t}"
@@ -3189,15 +3224,17 @@ function checkAch() {
   const claimable = done.filter(t => !t.claimed).length;
   $('#dexDot').hidden = !claimable;
   $('#achCount').hidden = !claimable; $('#achCount').textContent = claimable;
+  // 로그인 중이면 계정의 기록과 장부(받은 보상)가 모두 도착한 뒤에만 알림 — 그 전에는 받은 업적도 '새로 달성'처럼 보임
+  const ready = !Cloud.user || (cloudLoaded.who === Cloud.user && cloudLoaded.rec && cloudLoaded.led && Cloud.status === 'synced');
+  if (!ready) return;
   let seen = null;
   try { seen = JSON.parse(localStorage.getItem(ACH_SEEN) || 'null'); } catch (e) { seen = null; }
-  const fresh = done.filter(t => !t.claimed && !(seen || []).includes(t.key));
-  try { localStorage.setItem(ACH_SEEN, JSON.stringify(done.map(t => t.key))); } catch (e) { /* 저장 못 해도 괜찮음 */ }
+  const fresh = seen ? done.filter(t => !t.claimed && !seen.includes(t.key)) : [];   // 이 기기에서 처음이면 조용히 기억만
+  // 본 목록은 늘리기만 함 (로그아웃으로 기록이 비어도 줄이지 않음)
+  try { localStorage.setItem(ACH_SEEN, JSON.stringify([...new Set([...(seen || []), ...done.map(t => t.key)])])); } catch (e) { /* 저장 못 해도 괜찮음 */ }
   if (!fresh.length) return;
   const one = fresh[0];
-  const label = !seen ? `지난 기록으로 업적 ${fresh.length}개를 달성했어요`
-    : fresh.length > 1 ? `업적 ${fresh.length}개 달성!` : `업적 달성! ${one.a.name}${one.a.tiers.length > 1 ? ` ${one.i + 1}단계` : ''}`;
-  showAchPop(label);
+  showAchPop(fresh.length > 1 ? `업적 ${fresh.length}개 달성!` : `업적 달성! ${one.a.name}${one.a.tiers.length > 1 ? ` ${one.i + 1}단계` : ''}`);
 }
 let achPopTimer = 0;
 /** 동전이 누른 버튼에서 튀어 올라 위쪽 '내 코인'으로 날아감 */
@@ -3235,7 +3272,15 @@ function renderAch() {
   $('#dexProgress').innerHTML = meter('업적', all.filter(t => t.done).length, all.length) +
     (claimable.length ? `<button class="btn small" type="button" data-ach-all>모두 받기 · ${ICON.coin}${claimable.reduce((n, t) => n + t.reward, 0)}</button>` : '');
   const fmt = (v, unit) => unit === '시간' ? `${Math.floor(v * 10) / 10}` : `${Math.floor(v)}`;
-  $('#achList').innerHTML = list.map(({ a, tiers }) => {
+  const f = state.achFilter || 'todo';
+  document.querySelectorAll('#achFilter [data-af]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.af === f)));
+  const complete = x => x.tiers.every(t => t.claimed);
+  const shown = list.filter(x => f === 'all' || (f === 'done' ? complete(x) : !complete(x)));
+  if (!shown.length) {
+    $('#achList').innerHTML = `<p class="ach-empty">${f === 'done' ? '아직 모두 달성한 업적이 없어요.' : '진행 중인 업적이 없어요. 모두 달성했어요!'}</p>`;
+    pageOf('ach', []); return;
+  }
+  $('#achList').innerHTML = pageOf('ach', shown).map(({ a, tiers }) => {
     const cur = tiers.find(t => !t.claimed) || null;
     const allDone = !cur, secret = a.hidden && !tiers.some(t => t.done);
     const t = cur || tiers[tiers.length - 1];
@@ -3243,7 +3288,7 @@ function renderAch() {
     const name = secret ? '???' : `${a.name}${tiers.length > 1 ? ` <em>${t.i + 1}단계</em>` : ''}`;
     const desc = secret ? '숨은 업적 · 달성하면 이름이 보여요' : t.desc;
     const p = Math.min(1, t.val / t.goal);
-    const bar = secret || allDone ? '' : `<div class="ach-bar"><i style="--p:${p.toFixed(3)}"></i><span>${fmt(Math.min(t.val, t.goal), a.unit)}/${t.goal}${a.unit || ''}</span></div>`;
+    const bar = secret || allDone ? '' : `<div class="ach-bar"><i style="--p:${p.toFixed(3)}"></i><span>${fmt(Math.min(t.val, t.goal), a.unit)}/${t.goal}</span></div>`;
     const act = allDone ? `<span class="ach-done">${ICON.check}모두 달성</span>`
       : cur.done ? `<button class="btn small" type="button" data-ach="${cur.key}">보상받기 · ${ICON.coin}${cur.reward}</button>`
       : `<span class="ach-reward">${ICON.coin}${secret ? '?' : cur.reward}</span>`;
@@ -3480,6 +3525,16 @@ function init() {
   $('#goShopBtn').addEventListener('click', () => switchView('shop'));
   $('#dexChip').addEventListener('click', () => { state.dexSub = 'plants'; switchView('dex'); });
   document.querySelectorAll('.subtab').forEach(b => b.addEventListener('click', () => { state.dexSub = b.dataset.sub; renderDex(); }));
+  $('#achFilter').addEventListener('click', e => {
+    const b = e.target.closest('[data-af]'); if (!b) return;
+    state.achFilter = b.dataset.af; state.dexPage = { ...(state.dexPage || {}), ach: 0 }; renderDex();
+  });
+  $('#dexPager').addEventListener('click', e => {
+    const kind = state.dexSub === 'ach' ? 'ach' : 'plants', pg = state.dexPage || (state.dexPage = {});
+    const step = e.target.closest('[data-page]'), to = e.target.closest('[data-page-to]');
+    if (step) pg[kind] = (pg[kind] || 0) + +step.dataset.page; else if (to) pg[kind] = +to.dataset.pageTo; else return;
+    renderDex();
+  });
   $('#achPop').addEventListener('click', () => { state.dexSub = 'ach'; switchView('dex'); $('#achPop').classList.remove('show'); $('#achPop').hidden = true; });
   $('#viewDex').addEventListener('click', e => {
     const b = e.target.closest('[data-ach]'); if (b) { claimAchUI([b.dataset.ach], b); return; }
@@ -3677,12 +3732,20 @@ function walletFromLedger(entries) {
 }
 
 /* --- 클라우드 → 이 기기 --- */
+/* 로그인한 계정의 기록 · 장부가 둘 다 도착했는지 (업적 알림은 그 뒤에만) */
+let cloudLoaded = { who: null, rec: false, led: false };
+function markCloudLoaded(part) {
+  if (cloudLoaded.who !== Cloud.user) cloudLoaded = { who: Cloud.user, rec: false, led: false };
+  cloudLoaded[part] = true;
+}
 function cloudApplyRecords(map) {
+  markCloudLoaded('rec');
   state.records = map;
   Store.write(LS_KEYS.records, map);
   refreshAll();
 }
 function cloudApplyLedger(entries) {
+  markCloudLoaded('led');
   state.wallet = walletFromLedger(entries);
   Store.write(LS_KEYS.wallet, state.wallet);
   if (!canGrow(state.settings.selected) && !isStudy(state.timer)) state.settings.selected = 'primrose';
