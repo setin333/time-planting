@@ -946,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.5.4 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.6.0 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -1125,6 +1125,10 @@ const PLANTS = {
                desc:'두 가지 색으로 피어나는 꽃과 귀여운 솜', pot:'#d7bf96', band:'#f3ead6', color:'#ebe3d2', gardenH:168, tileW:100 },
   tangerine: { name:'귤나무', latin:'Citrus unshiu', minutes:60, coins:90, bonusP:.35, unit:'그루', price:500,
                desc:'하얀 꽃 뒤에 주황빛 귤이 열리는 나무', pot:'#b98b62', band:'#dcb88c', color:'#f08a24', gardenH:180, tileW:104 },
+  clover:    { name:'클로버', latin:'Trifolium repens', minutes:5, coins:6, bonusP:.15, unit:'포기', price:40,
+               desc:'하트 세 장이 모인 잎과 하얀 토끼풀 꽃', pot:'#e9e4d6', band:'#7bba63', color:'#7bba63', gardenH:118, tileW:62 },
+  olive:     { name:'올리브나무', latin:'Olea europaea', minutes:60, coins:90, bonusP:.35, unit:'그루', price:600,
+               desc:'은빛으로 반짝이는 가는 잎과 초록 올리브', pot:'#cfc4ae', band:'#8fa77a', color:'#8fa77a', gardenH:180, tileW:104 },
   // ----- 계절 식물 -----
   cosmos:        { name:'코스모스', latin:'Cosmos bipinnatus', minutes:10, coins:8, sc:3, bonusP:.18, unit:'송이', price:100, season:'autumn', year:2026, month:9,
                    desc:'가을을 알리는 여덟 개의 꽃잎들', pot:'#fbe3ec', band:'#f5a9c6', color:'#f5a9c6', gardenH:136, tileW:74 },
@@ -1137,7 +1141,7 @@ const PLANTS = {
   plum:          { name:'매화나무', latin:'Prunus mume', minutes:30, coins:22, sc:12, bonusP:.27, unit:'그루', price:200, season:'winter', year:2026, month:2,
                    desc:'굽은 가지에 하나둘 피어난 하얀 매화', pot:'#ece4dc', band:'#f3b6c6', color:'#f3b6c6', gardenH:156, tileW:94 }
 };
-const ORDER = ['primrose','nemophila','monstera','rosemary','maple','cotton','tangerine','cosmos','chrysanthemum','poinsettia','camellia','plum'];
+const ORDER = ['primrose','nemophila','monstera','rosemary','maple','cotton','tangerine','cosmos','chrysanthemum','poinsettia','camellia','plum','clover','olive'];
 ORDER.forEach((t, i) => { PLANTS[t].no = String(i + 1).padStart(2, '0'); });
 
 /* 아이템 — 맑은 물 (v2.0.0에서 영양제와 통합). 상점 구매 · 15분 휴식 · 남천나무에서 얻어요.
@@ -1166,7 +1170,9 @@ const RARE = {
   poinsettia:    { name:'흰 포인세티아', color:'#efe7cf', swap:[['#d8303c','#f6f0dc'], ['#b8202e','#e2d8b8']] },
   camellia:      { name:'흰 동백꽃', color:'#f2e8dc', swap:[['#d9374c','#fbf4ec'], ['#bf2640','#ead9cc'], ['#f2a0ac','#ffffff']] },
   plum:          { name:'홍매화', color:'#f27fa0', swap:[['#fdf1f4','#f27fa0'], ['#e9b5c5','#d65a80'], ['#f0a3b8','#b8325a'], ['#f29fb5','#d84a74']] },
-  tangerine: { name:'황금 귤나무', color:'#f2c230', swap:[['#d97b17','#e3aa12'], ['#f39a2b','#f6cd3c']] }
+  tangerine: { name:'황금 귤나무', color:'#f2c230', swap:[['#d97b17','#e3aa12'], ['#f39a2b','#f6cd3c']] },
+  clover:    { name:'네잎클로버', color:'#7bba63', swap:[] },   // 그릴 때 RB로 잎이 네 장이 됨
+  olive:     { name:'검은 올리브', color:'#3e2f45', swap:[['#9cb04a','#3e2f45']] }
 };
 const SPARKLE = 'M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7Z';
 function sparkles() {
@@ -1197,6 +1203,8 @@ const MESSAGES = {
   poinsettia:    ['추울수록 더 빨갛게 물들어.', '겨울에도 자라고 있어. 너처럼.', '별 모양 잎을 준비하는 중이야.'],
   camellia:      ['동백은 추운 겨울에 피는 꽃이야.', '윤기 나는 잎처럼 단단하게.', '천천히, 한 겹씩 피어나 보자.'],
   plum:          ['매화는 겨울 끝에 가장 먼저 피어.', '가지마다 봉오리가 맺히는 중이야.', '기다린 만큼 향기로울 거야.'],
+  clover:    ['잎 하나에도 하트가 세 개나 있어.', '작은 잎도 꾸준히 자라.', '혹시 네 번째 잎이 나올지도 몰라.'],
+  olive:     ['올리브는 오래 사는 나무야. 천천히 가도 돼.', '은빛 잎이 하나씩 반짝이는 중이야.', '열매는 기다린 만큼 단단해져.', '한 시간도 한 걸음씩이면 돼.'],
   tangerine: ['귤이 익으려면 긴 햇살이 필요해.', '한 시간도 한 걸음씩이면 돼.', '달콤한 열매는 기다림 끝에 와.', '반쯤 왔어도, 아직 처음이어도 괜찮아.']
 };
 // 휴식 중 말풍선
@@ -1217,7 +1225,9 @@ const IDLE_MSG = {
   chrysanthemum: '20분 함께하면 동그란 국화를 보여 줄게.',
   poinsettia:    '10분이면 빨간 별 잎을 보여 줄게.',
   camellia:      '20분 동안 빨간 동백꽃을 피워 볼게.',
-  plum:          '30분 동안 매화 가지를 키워 보자.'
+  plum:          '30분 동안 매화 가지를 키워 보자.',
+  clover:    '5분이면 클로버 잎과 꽃을 보여 줄게.',
+  olive:     '한 시간 동안 함께하면 올리브가 열릴 거야.'
 };
 const DONE_MSG = {
   primrose:  '노란 꽃이 활짝 폈어! 고마워.',
@@ -1231,7 +1241,9 @@ const DONE_MSG = {
   chrysanthemum: '동글동글 퐁퐁 국화가 활짝 폈어!',
   poinsettia:    '별 모양 잎이 빨갛게 물들었어!',
   camellia:      '빨간 동백꽃이 활짝 폈어. 수고했어!',
-  plum:          '하얀 매화가 가득 피었어. 정말 수고했어!'
+  plum:          '하얀 매화가 가득 피었어. 정말 수고했어!',
+  clover:    '클로버 잎이 펼쳐지고 하얀 꽃이 폈어!',
+  olive:     '초록 올리브가 조롱조롱 열렸어. 정말 수고했어!'
 };
 const STAGE_TEXT = {
   common:    ['흙에서 새싹이 올라오는 중', '줄기가 자라고 작은 잎이 났어요', '잎이 커지고 새 잎이 돋아요'],
@@ -1246,7 +1258,9 @@ const STAGE_TEXT = {
   chrysanthemum: ['흙에서 새싹이 올라오는 중', '줄기가 갈라져 올라와요', '매끈한 잎이 돋아요', '줄기 끝에 봉오리가 맺혔어요', '노란 꽃잎이 펼쳐지는 중', '퐁퐁 국화가 활짝 피었어요'],
   poinsettia:    ['흙에서 새싹이 올라오는 중', '줄기가 올라와요', '짙은 초록 잎이 나요', '위쪽 잎이 별처럼 모여요', '잎이 빨갛게 물드는 중', '포인세티아가 빨갛게 물들었어요'],
   camellia:      ['흙에서 새싹이 올라오는 중', '줄기가 나무처럼 자라요', '윤기 나는 잎이 돋아요', '동그란 봉오리가 맺혔어요', '빨간 꽃잎이 열리는 중', '동백꽃이 활짝 피었어요'],
-  plum:          ['흙에서 새싹이 올라오는 중', '굽은 줄기가 자라요', '가지가 뻗어 나가요', '가지마다 봉오리가 맺혔어요', '하얀 꽃이 하나둘 피는 중', '매화가 활짝 피었어요']
+  plum:          ['흙에서 새싹이 올라오는 중', '굽은 줄기가 자라요', '가지가 뻗어 나가요', '가지마다 봉오리가 맺혔어요', '하얀 꽃이 하나둘 피는 중', '매화가 활짝 피었어요'],
+  clover:    ['흙에서 새싹이 올라오는 중', '작은 세 잎이 돋았어요', '잎자루가 길어지며 잎이 커져요', '꽃대가 올라와요', '하얀 꽃봉오리가 맺혔어요', '클로버 꽃이 활짝 피었어요'],
+  olive:     ['흙에서 새싹이 올라오는 중', '줄기가 나무처럼 자라요', '가지마다 은빛 잎이 돋아요', '작은 크림색 꽃이 피었어요', '초록 열매가 맺히는 중', '올리브가 열렸어요']
 };
 
 // 단풍잎 모양 (남천나무 · 상점 배너에 사용)
@@ -1598,6 +1612,7 @@ function daySummary(key) {
      '크기만 커지는' 것이 아니라 단계별로 모양 자체가 달라집니다.
    ========================================================= */
 let BP = 1; // 그리는 순간의 진행률 (정적 그림은 1)
+let RB = false; // 희귀한 모습으로 그리는 중 (네잎클로버처럼 모양이 바뀌는 식물)
 
 function growthValues(g, k, p) {
   const t = clamp01((p - g[0]) / (g[1] - g[0]));
@@ -2192,10 +2207,91 @@ function buildPlum() {
   return s;
 }
 
+/* --- 클로버 (5분): 작은 세 잎 → 잎자루가 길어지며 큰 잎 → 하얀 토끼풀 꽃 하나 · 희귀: 네잎클로버 --- */
+function cloverLeaf(x, y, rot, s, four) {
+  const lf = 'M0 0 C-4.6 -2.4 -8 -8.4 -5.6 -11.6 C-3.8 -13.8 -1.2 -13 0 -10.8 C1.2 -13 3.8 -13.8 5.6 -11.6 C8 -8.4 4.6 -2.4 0 0Z';
+  const angs = four ? [45, 135, 225, 315] : [0, 120, 240];
+  let g = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">`;
+  angs.forEach((a, i) => {
+    g += `<g transform="rotate(${a})"><path d="${lf}" fill="${i % 2 ? '#6fae5a' : '#7bba63'}"/>` +
+      `<path d="M-3.6 -6.4 Q0 -4 3.6 -6.4" stroke="#e8f4da" stroke-opacity=".8" stroke-width="1.1" fill="none" stroke-linecap="round"/>` +
+      `<path d="M0 -1 L0 -10" stroke="#4f8a44" stroke-opacity=".45" stroke-width=".7"/></g>`;
+  });
+  return g + `<circle r="1.3" fill="#5a944c"/></g>`;
+}
+function cloverHead(x, y, s) {
+  let g = `<g transform="translate(${x} ${y}) scale(${s})"><circle r="6.5" fill="#eae3cf"/>`;
+  for (let k = 0; k < 14; k++) g += `<ellipse cx="0" cy="-6.2" rx="1.7" ry="3.2" transform="rotate(${(k * 25.7).toFixed(1)})" fill="${k >= 5 && k <= 9 ? '#f2dccf' : '#fdfbf2'}" stroke="#ddd3bb" stroke-width=".35"/>`;
+  for (let k = 0; k < 9; k++) g += `<ellipse cx="0" cy="-3.4" rx="1.5" ry="2.6" transform="rotate(${k * 40 + 20})" fill="#fffef8" stroke="#e4dcc6" stroke-width=".3"/>`;
+  return g + `<circle r="2.2" fill="#f6f2e2"/><circle cx="-1.6" cy="-2.2" r="1" fill="#fff"/></g>`;
+}
+function cloverBud(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="4.2" fill="#d9e6c0"/><circle cx="-.6" cy="-.8" r="2.6" fill="#f1f0de"/></g>`;
+}
+function buildClover() {
+  const stem = '#6a9e52';
+  let s = seed() + sprout([0, .1, .2, .3], '#9ccb7c', stem);
+  // 20~40%: 짧은 잎자루에 작은 잎 → 40~60%: 잎자루가 길어지고 큰 잎으로
+  s += D([.14, .26, .44, .52], 'M99 188 Q95 172 92 158', stem, 2);
+  s += G([.22, .34, .44, .52], [92, 158], cloverLeaf(92, 158, -6, 1.45, RB));
+  s += D([.4, .52], 'M99 188 Q91 150 84 112', stem, 2.6);
+  s += G([.48, .64], [84, 112], cloverLeaf(84, 112, -8, 2.7, RB));
+  // 60~80%: 꽃대와 봉오리 → 80~100%: 하얀 토끼풀 꽃
+  s += D([.58, .74], 'M101 188 Q117 144 127 102', stem, 2.2);
+  s += G([.72, .8, .84, .88], [127, 102], cloverBud(127, 100, 1.7));
+  s += G([.84, .98], [127, 102], cloverHead(127, 97, 1.95));
+  return s;
+}
+
+/* --- 올리브나무 (60분): 꼬인 줄기, 은빛 가는 잎 → 작은 크림색 꽃 → 초록 올리브 · 희귀: 검은 올리브 --- */
+function olivePair(x, y) {
+  return `<g transform="translate(${x} ${y})"><path d="M0 0 Q-2 4 -4 7 M0 0 Q2 4 4.6 6" stroke="#7a8f5e" stroke-width=".9" fill="none"/>` +
+    `<ellipse cx="-4.4" cy="11" rx="3.3" ry="4.5" transform="rotate(10 -4.4 11)" fill="#9cb04a"/><ellipse cx="5" cy="10" rx="3.1" ry="4.3" transform="rotate(-12 5 10)" fill="#9cb04a"/>` +
+    `<ellipse cx="-5.4" cy="9.4" rx="1" ry="1.6" fill="#fff" opacity=".45"/><ellipse cx="4" cy="8.4" rx="1" ry="1.5" fill="#fff" opacity=".45"/></g>`;
+}
+function oliveBloom(x, y) {
+  let g = `<g transform="translate(${x} ${y})">`;
+  [[0, 0], [-2.6, 2], [2.4, 2.4], [0, 4]].forEach(([dx, dy]) => { g += `<circle cx="${dx}" cy="${dy + 2}" r="1.7" fill="#f6f1d8" stroke="#ddd3ae" stroke-width=".35"/>`; });
+  return g + `</g>`;
+}
+function buildOlive() {
+  const bark = '#8b8170', barkD = '#6d6455', leaf1 = '#7f9c6c', leaf2 = '#9fb48d', under = '#c3cfb3';
+  let s = seed() + sprout([0, .1, .24, .34], '#9cbf86', '#7a8f5e');
+  const trunk = { c: Q(100, 190, 113, 142, 98, 84), g: [.1, .46] };
+  const br = [
+    branchFrom(trunk, .42, 86, 132, 60, 122, [.3, .48]),
+    branchFrom(trunk, .55, 124, 122, 146, 112, [.34, .52]),
+    branchFrom(trunk, .72, 86, 102, 68, 82, [.42, .58]),
+    branchFrom(trunk, .8, 114, 94, 136, 74, [.44, .6])
+  ];
+  s += D(trunk.g, trunk.c.d, bark, 6.4);
+  s += D([.2, .5], 'M97 189 C104 172 111 152 106 128', barkD, 1.3);
+  br.forEach(b => { s += D(b.g, b.c.d, bark, 3); });
+  // 20~40%: 줄기 아래쪽에 가는 잎
+  [[.18, 1], [.27, -1], [.36, 1]].forEach(([f, side]) => {
+    const p = trunk.c.at(f), st = along(trunk.g, f);
+    s += G([st, st + .1], [p.x, p.y], lance(p.x, p.y, 15, 3.2, p.a + side * 55, leaf2));
+  });
+  let k = 0;
+  [...br.map(b => [b, [.3, .5, .7, .85, 1]]), [trunk, [.64, .76, .88, .96, 1]]].forEach(([b, fs]) => fs.forEach(f => {
+    const p = b.c.at(f), st = Math.max(.38, along(b.g, f)), side = (k++ % 2) ? 1 : -1;
+    const ang = f === 1 ? p.a + side * 16 : p.a + side * 52;
+    s += G([st, Math.min(st + .12, .78)], [p.x, p.y], lance(p.x, p.y, 19, 3.6, ang, k % 3 ? leaf1 : leaf2) +
+      lance(p.x, p.y, 16, 3.2, ang - side * (f === 1 ? 38 : 100), k % 2 ? leaf2 : under));
+  }));
+  [[br[0], .8], [br[1], .75], [br[2], .7], [br[3], .8], [trunk, .9], [br[0], .45]].forEach(([b, f], i) => {
+    const p = b.c.at(f), a = .6 + i * .02;
+    s += G([a, a + .08, .78 + i * .01, .84 + i * .01], [p.x, p.y], oliveBloom(p.x, p.y));
+    s += G([.82 + i * .02, .92 + i * .015], [p.x, p.y], olivePair(p.x, p.y));
+  });
+  return s;
+}
+
 const BUILDERS = {
   primrose: buildPrimrose, nemophila: buildBlueStar, monstera: buildMonstera, rosemary: buildMint,
   maple: buildNandina, cotton: buildCotton, tangerine: buildTangerine,
-  cosmos: buildCosmos, chrysanthemum: buildPompon, poinsettia: buildPoinsettia, camellia: buildCamellia, plum: buildPlum
+  cosmos: buildCosmos, chrysanthemum: buildPompon, poinsettia: buildPoinsettia, camellia: buildCamellia, plum: buildPlum,
+  clover: buildClover, olive: buildOlive
 };
 
 /* --- 휴식: 잎 끝에서 떨어지는 물방울이 유리병에 모여 '맑은 물'이 됨 --- */
@@ -2225,10 +2321,10 @@ function restSVG(level = 0, idSuffix = 'live') {
 
 /** 식물 SVG 문자열 생성 (pot: 화분 포함 여부, p: 진행률) */
 function plantSVG(type, { pot = true, p = 1, cls = '', rare = false } = {}) {
-  BP = p;
-  let body = BUILDERS[type]();
-  BP = 1;
   rare = rare && !!RARE[type];
+  BP = p; RB = rare;
+  let body = BUILDERS[type]();
+  BP = 1; RB = false;
   if (rare) {
     if (RARE[type].strip) body = body.replace(RARE[type].strip, '');
     RARE[type].swap.forEach(([a, b]) => { body = body.split(a).join(b); });
@@ -3106,7 +3202,7 @@ function buySeed(type) {
     art: staticSVG(type, true),
     title: `${P.name} 모종을 살까요?`,
     body: `<p><b>${P.price}코인</b>을 사용해요. ${P.minutes}분 공부하면 다 자라요.</p>
-           <p class="sub">구매 후 남는 코인: ${state.wallet.coins - P.price}${asSeasonal(type) ? `<br>${plantSeason(type).name}이 끝나도 ${P.minutes}분 칸 식물로 계속 키울 수 있어요.` : `<br>상점에서 ${P.minutes}분 칸에 고정해서 키워요.`}</p>`,
+           <p class="sub">구매 후 남는 코인: ${state.wallet.coins - P.price}${asSeasonal(type) ? `<br>${plantSeason(type).name}이 끝나도 ${P.minutes}분 칸 식물로 계속 키울 수 있어요.` : `<br>식물 고르기 ${P.minutes}분 칸에서 연필을 눌러 바꿀 수 있어요.`}</p>`,
     actions: [ { label: '취소', cls: 'soft', autofocus: true },
       { label: '구매하기', keepOpen: true, onClick: () => {
           let ok = false;
@@ -3492,7 +3588,8 @@ function celebrate(type) {
     maple: ['#d4302a', '#e8893a', '#cdb04a'], cotton: ['#fffefa', '#f3bccb', '#a9cf87'],
     tangerine: ['#f39a2b', '#ffd27a', '#5f9c48'],
     cosmos: ['#f5a9c6', '#f2c94c', '#fde3ee'], chrysanthemum: ['#f3c24a', '#f9dc7a', '#9fcf87'],
-    poinsettia: ['#d8303c', '#f6f0dc', '#3f7f3c'], camellia: ['#d9374c', '#f6d55c', '#fbe2e6'], plum: ['#fdf1f4', '#f29fb5', '#f0a3b8']
+    poinsettia: ['#d8303c', '#f6f0dc', '#3f7f3c'], camellia: ['#d9374c', '#f6d55c', '#fbe2e6'], plum: ['#fdf1f4', '#f29fb5', '#f0a3b8'],
+    clover: ['#7bba63', '#fdfbf2', '#c6e3b0'], olive: ['#8fa77a', '#9cb04a', '#f6f1d8']
   }[type] || ['#a9cf87', '#f2e3a0', '#fff'];
   for (let i = 0; i < 16; i++) {
     const s = document.createElement('span');
