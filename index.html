@@ -645,6 +645,22 @@ button{font-family:inherit;color:inherit}
 .dex-rows div:last-child{border-bottom:0}
 .dex-rows div span:first-child{color:var(--muted);flex:none}
 .dex-rows div span:last-child{text-align:right}
+.shop-sec small{font-family:var(--font-body);font-size:12.5px;color:var(--muted);font-weight:400;margin-left:6px}
+.slot-board{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:20px}
+.slot-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px 12px}
+.slot-head{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.slot-head b{font-family:var(--font-title);font-weight:400;font-size:19px}
+.slot-head span{font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:2px}
+.slot-head svg{width:13px;height:13px}
+.slot-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.slot-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line-d);background:var(--paper);border-radius:999px;padding:3px 12px 3px 4px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.slot-chip > svg:first-child{width:34px;height:34px;border-radius:50%;background:#f3ead6}
+.slot-chip:hover{background:var(--beige)}
+.slot-chip.on{border-color:var(--green);background:#eef6e8;font-weight:700}
+.slot-chip.on > svg:last-child{width:15px;height:15px;color:var(--green)}
+.slot-chip.locked{opacity:.62}
+.slot-chip.locked small{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+.slot-chip.locked small svg{width:12px;height:12px}
 .chip-btn{border:0;cursor:pointer;font:inherit;font-size:12px;font-family:var(--font-body)}
 .chip-btn:hover{background:var(--beige-d)}
 
@@ -803,6 +819,12 @@ button{font-family:inherit;color:inherit}
   .dex-meter{flex:1;min-width:0}
   .dex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .ach-list{grid-template-columns:1fr}
+  .slot-row{padding:8px 10px;gap:8px}
+  .slot-head{width:44px}
+  .slot-chip{font-size:13px;padding-right:10px}
+  .slot-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .slot-chips::-webkit-scrollbar{display:none}
+  .slot-chip{flex:none}
   .ach{padding:10px 12px;gap:10px}
   .ach-act .btn{padding:0 10px}
   .tab-dot{top:4px;right:calc(50% - 18px)}
@@ -923,7 +945,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.4.7 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.5.0 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -1034,6 +1056,8 @@ button{font-family:inherit;color:inherit}
         <h2>상점</h2>
         <div class="wallet" id="shopWallet"></div>
       </div>
+      <h3 class="shop-sec first">시간별 식물 <small>칸마다 키울 식물을 하나씩 골라 고정해요</small></h3>
+      <div class="slot-board" id="shopSlots"></div>
       <div class="shop-banner" id="shopBanner"></div>
       <h3 class="shop-sec" id="shopSeasonTitle"></h3>
       <div class="shop-grid" id="shopSeason"></div>
@@ -1081,18 +1105,24 @@ const LS_KEYS = {
    desc: 식물 설명은 존댓말 없이 명사로 끝맺음 (예: '가을을 알리는 여덟 개의 꽃잎들')
    계절 식물: season(계절) · year · month(대표 달) · sc(계절 코인). 계절 동안만 사고 키울 수 있고,
    일반 코인(coins)은 줄인 대신 계절 코인을 받아 같은 시간 일반 식물과 받는 양이 비슷해요. */
+/* 시간 칸 — 공부 시간은 5 · 10 · 20 · 30 · 60분으로 고정, 칸마다 받는 기본 코인 · 보너스 확률도 고정.
+   상점에서 칸마다 키울 식물을 하나씩 고정해요. 계절 식물은 그 계절 동안만 따로(계절 보상),
+   계절이 지나면 누구나 일반 모종으로 사서 시간 칸 식물로 키워요. */
+const SLOTS = [5, 10, 20, 30, 60];
+const SLOT_REWARD = { 5: { coins: 6, bonusP: .15 }, 10: { coins: 13, bonusP: .18 }, 20: { coins: 27, bonusP: .23 }, 30: { coins: 42, bonusP: .27 }, 60: { coins: 90, bonusP: .35 } };
+const SLOT_DEFAULT = { 5: 'primrose', 10: 'rosemary', 20: 'monstera', 30: 'cotton', 60: 'tangerine' };
 const PLANTS = {
   primrose:  { name:'달맞이꽃', latin:'Oenothera biennis', minutes:5, coins:6, bonusP:.15, unit:'송이', base:true,
                desc:'노란 네 장의 꽃잎이 피는 꽃', pot:'#e8d9b8', band:'#a9c792', color:'#f2c94c', gardenH:118, tileW:62 },
   nemophila: { name:'푸른별꽃', latin:'Isotoma axillaris', minutes:10, coins:13, bonusP:.18, unit:'포기', price:60,
                desc:'가는 잎 위로 하늘색 별 모양으로 피는 꽃', pot:'#e6e8ef', band:'#86b2ef', color:'#86b2ef', gardenH:116, tileW:66 },
-  monstera:  { name:'몬스테라', latin:'Monstera deliciosa', minutes:15, coins:20, bonusP:.20, unit:'그루', base:true,
+  monstera:  { name:'몬스테라', latin:'Monstera deliciosa', minutes:20, coins:27, bonusP:.23, unit:'그루', base:true,
                desc:'갈라지고 구멍이 난 귀여운 몬스터', pot:'#cf8f69', band:'#e8b996', color:'#5f9a52', gardenH:150, tileW:116 },
-  rosemary:  { name:'애플민트', latin:'Mentha suaveolens', minutes:20, coins:27, bonusP:.23, unit:'포기', price:100,
+  rosemary:  { name:'애플민트', latin:'Mentha suaveolens', minutes:10, coins:13, bonusP:.18, unit:'포기', base:true,
                desc:'보송보송한 둥근 잎과 은은한 사과 향의 허브', pot:'#e3efe6', band:'#6fbf73', color:'#6fbf73', gardenH:126, tileW:68 },
   maple:     { name:'남천나무', latin:'Nandina domestica', minutes:30, coins:22, sc:12, bonusP:.27, unit:'그루', price:200, season:'autumn', year:2026, month:11, gift:true,
                desc:'빨강부터 초록까지 물드는 잎과 빨간 열매', pot:'#cdb48c', band:'#c9573c', color:'#d2452f', gardenH:160, tileW:84 },
-  cotton:    { name:'목화', latin:'Gossypium hirsutum', minutes:40, coins:56, bonusP:.30, unit:'그루', base:true,
+  cotton:    { name:'목화', latin:'Gossypium hirsutum', minutes:30, coins:42, bonusP:.27, unit:'그루', base:true,
                desc:'두 가지 색으로 피어나는 꽃과 귀여운 솜', pot:'#d7bf96', band:'#f3ead6', color:'#ebe3d2', gardenH:168, tileW:100 },
   tangerine: { name:'귤나무', latin:'Citrus unshiu', minutes:60, coins:90, bonusP:.35, unit:'그루', price:500,
                desc:'하얀 꽃 뒤에 주황빛 귤이 열리는 나무', pot:'#b98b62', band:'#dcb88c', color:'#f08a24', gardenH:180, tileW:104 },
@@ -1179,10 +1209,10 @@ const REST_MESSAGES = [
 const IDLE_MSG = {
   primrose:  '나를 키워 줄래? 5분이면 꽃을 피울 수 있어.',
   nemophila: '10분이면 하늘색 별꽃을 피울 수 있어.',
-  monstera:  '15분만 함께해 줘. 멋진 잎을 펼쳐 볼게.',
-  rosemary:  '20분 함께하면 싱그러운 잎을 보여 줄게.',
+  monstera:  '20분만 함께해 줘. 멋진 잎을 펼쳐 볼게.',
+  rosemary:  '10분 함께하면 싱그러운 잎을 보여 줄게.',
   maple:     '30분 동안 가을빛으로 물들어 볼게.',
-  cotton:    '40분 동안 천천히, 하얀 솜을 키워 보자.',
+  cotton:    '30분 동안 천천히, 하얀 솜을 키워 보자.',
   tangerine: '한 시간 동안 함께하면 귤이 열릴 거야.',
   cosmos:        '10분이면 분홍 코스모스를 피울 수 있어.',
   chrysanthemum: '20분 함께하면 동그란 국화를 보여 줄게.',
@@ -1333,8 +1363,10 @@ function loadAll() {
   }
   state.wallet = loadWallet();
   const s = Store.read(LS_KEYS.settings, {});
-  state.settings = { sound: s.sound !== false, selected: PLANTS[s.selected] ? s.selected : 'primrose' };
-  if (!canGrow(state.settings.selected)) state.settings.selected = 'primrose';
+  const slots = {};
+  SLOTS.forEach(m => { const v = s.slots && s.slots[m]; if (PLANTS[v] && PLANTS[v].minutes === m) slots[m] = v; });
+  state.settings = { sound: s.sound !== false, selected: PLANTS[s.selected] ? s.selected : 'primrose', slots };
+  if (!pickable(state.settings.selected)) state.settings.selected = firstPick();
   const t = Store.read(LS_KEYS.timer, null);
   state.timer = validTimer(t) ? normalizeTimer(t) : null;
   if (t && !state.timer) Store.remove(LS_KEYS.timer);
@@ -1412,19 +1444,45 @@ const inSeason = type => !isSeasonal(type) || (released(type) && seasonOf().key 
 /** 이달의 대표 — 올해 그 계절, 그 달의 식물만 (작년 식물은 같은 계절에 다시 나와도 대표가 아님) */
 const isRep = type => isSeasonal(type) && seasonOf().id === `${PLANTS[type].year}-${PLANTS[type].season}` && kst().m === PLANTS[type].month;
 /** 계절 식물은 계절마다 따로 사요: 'maple@2026-autumn' */
-const ownKey = type => isSeasonal(type) ? `${type}@${seasonOf().id}` : type;
+const ownKey = type => asSeasonal(type) ? `${type}@${seasonOf().id}` : type;
+/** 한 번 산 모종은 계속 내 것 (계절 식물도 계절이 지나면 일반 식물로 이어서 키움) */
 const isOwned = type => {
   const P = PLANTS[type], w = state.wallet;
   if (!P) return false;
   if (P.base) return true;
   if (!w) return false;
-  if (!isSeasonal(type)) return !!w.owned[type];
-  return !!w.owned[ownKey(type)] || (type === 'maple' && !!w.owned.maple && seasonOf().id === '2026-autumn');   // v2.2 이전에 산 남천나무
+  return Object.keys(w.owned).some(k => w.owned[k] && (k === type || k.startsWith(type + '@')));
 };
-const canGrow = type => inSeason(type) && isOwned(type);
+/** 계절이 한 번 지나간 계절 식물 — 누구나 일반 모종으로 사서 시간 칸 식물로 키움 */
+const seasonPassed = type => isSeasonal(type) && Date.now() >= seasonEndMs(PLANTS[type].year, PLANTS[type].season);
+/** 그 계절 동안 계절 식물로 키우는지 (ms에 시작한 공부 기준) */
+const asSeasonal = (type, ms = Date.now()) => isSeasonal(type) && ms >= seasonStartMs(PLANTS[type].year, PLANTS[type].season) && seasonOf(ms).key === PLANTS[type].season;
+/** 지금 사거나 키울 수 있는 식물인지 */
+const usable = type => !isSeasonal(type) || asSeasonal(type) || seasonPassed(type);
+const canGrow = type => usable(type) && isOwned(type);
+/** 기본 코인 · 보너스 확률 — 계절 식물을 그 계절에 시작하면 계절 보상, 그 밖에는 시간 칸 보상 */
+function rewardOf(type, ms = Date.now()) {
+  const P = PLANTS[type];
+  if (asSeasonal(type, ms)) return { coins: P.coins, bonusP: P.bonusP, sc: P.sc || 0 };
+  const r = SLOT_REWARD[P.minutes] || P;
+  return { coins: r.coins, bonusP: r.bonusP, sc: 0 };
+}
+/** 시간 칸 m분에 넣을 수 있는 일반 식물들 */
+const slotCandidates = m => ORDER.filter(t => PLANTS[t].minutes === m && usable(t) && !asSeasonal(t));
+/** 시간 칸 m분에 고정한 식물 (없으면 기본 식물 → 가진 식물 중 첫 번째) */
+function slotPlant(m) {
+  const fixed = state.settings && state.settings.slots && state.settings.slots[m];
+  if (fixed && PLANTS[fixed] && PLANTS[fixed].minutes === m && canGrow(fixed) && !asSeasonal(fixed)) return fixed;
+  const d = SLOT_DEFAULT[m];
+  if (canGrow(d) && !asSeasonal(d)) return d;
+  return slotCandidates(m).find(isOwned) || null;
+}
+/** 공부 화면에서 고를 수 있는 식물: 시간 칸에 고정된 식물 + 이번 계절 식물 */
+const pickable = type => canGrow(type) && (asSeasonal(type) || SLOTS.some(m => slotPlant(m) === type));
+const firstPick = () => slotPlant(5) || 'primrose';
 /** 계절 코인 — 시작한 계절의 코인으로 주고, 그 계절이 이미 끝났다면 바로 일반 코인으로 */
 function seasonReward(type, startedAt) {
-  const P = PLANTS[type]; if (!P || !P.sc) return null;
+  const P = PLANTS[type]; if (!P || !P.sc || !asSeasonal(type, startedAt || Date.now())) return null;
   const s = seasonOf(startedAt || Date.now());
   return { n: P.sc, id: s.id, key: s.key, coin: s.coin, name: s.name, past: s.id !== seasonOf().id };
 }
@@ -1448,7 +1506,7 @@ function giftFor(type, id) {
   return PLANTS[type] && PLANTS[type].gift ? 'water' : null;
 }
 /** 맑은 물을 줬을 때 더 받는 코인 */
-function waterBonus(type) { const P = PLANTS[type]; return (WATER_RULES[P.waterRule] || WATER_RULES.default)(P.coins); }
+function waterBonus(type, ms) { const P = PLANTS[type]; return (WATER_RULES[P.waterRule] || WATER_RULES.default)(rewardOf(type, ms).coins); }
 /** 타이머 id로 만드는 고정 난수 — 어느 기기에서 수확해도 결과가 같아 중복 · 불일치가 생기지 않음 */
 function seededRandom(seed) {
   let h = 2166136261;
@@ -1460,13 +1518,13 @@ function seededRandom(seed) {
   };
 }
 /** 수확 결과 — 기본 코인(확정) + 보너스/대박(랜덤) + 맑은 물(확정). 결과는 수확할 때만 정해짐 */
-function rollHarvest(type, id, boosts) {
-  const P = PLANTS[type], r = seededRandom(id + ':harvest'), roll = r();
-  const luck = roll < JACKPOT_P ? 'jackpot' : roll < JACKPOT_P + P.bonusP ? 'bonus' : null;
-  const base = P.coins;
+function rollHarvest(type, id, boosts, startedAt) {
+  const rw = rewardOf(type, startedAt), r = seededRandom(id + ':harvest'), roll = r();
+  const luck = roll < JACKPOT_P ? 'jackpot' : roll < JACKPOT_P + rw.bonusP ? 'bonus' : null;
+  const base = rw.coins;
   const bonus = luck === 'jackpot' ? Math.round(base * JACKPOT_RATE) : luck === 'bonus' ? Math.max(3, Math.round(base * BONUS_RATE)) : 0;
   const watered = !!(boosts && (boosts.water || boosts.nutrient));
-  const water = watered ? waterBonus(type) : 0;
+  const water = watered ? waterBonus(type, startedAt) : 0;
   const refund = !!(boosts && boosts.water && boosts.nutrient);   // 예전 버전에서 영양제와 물을 둘 다 준 경우
   const rare = !!RARE[type] && seededRandom(id + ':rare')() < RARE_P;   // 코인 운과는 따로 정함
   return { base, luck, bonus, water, refund, rare, total: base + bonus + water };
@@ -2342,9 +2400,10 @@ function finishStudy(t) {
   if (!claimTimer(t)) return;
   const end = t.status === 'running' ? timerEnd(t) : Date.now();
   const boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water) };
-  const h = rollHarvest(t.type, t.id, boosts);
+  const h = rollHarvest(t.type, t.id, boosts, t.startedAt);
+  h.min = Math.round(t.durationMs / 60000) || 0;
   const gift = giftFor(t.type, t.id);
-  const rec = { id: t.id, type: t.type, startedAt: t.startedAt, completedAt: end, minutes: PLANTS[t.type].minutes,
+  const rec = { id: t.id, type: t.type, startedAt: t.startedAt, completedAt: end, minutes: Math.round(t.durationMs / 60000) || PLANTS[t.type].minutes,
                 coins: h.total, base: h.base, bonus: h.bonus, luck: h.luck, boosts };
   if (gift) rec.gift = gift;
   if (h.rare) rec.rare = true;
@@ -2390,7 +2449,7 @@ function showStudyDone(type, h, end, live, withCount, gift, id) {
     art: staticSVG(type, true, h.rare),
     title: rare ? `희귀한 ${josa(nm, '이', '가')} 자랐어요!` : live ? `${josa(P.name, '이', '가')} 다 자랐어요!` : `자리를 비운 사이 ${josa(P.name, '이', '가')} 다 자랐어요`,
     onClose: id ? () => saveNoteFromModal(id) : null,
-    body: `${rare ? `<div class="rare-badge">${SPARKLE_ICON}희귀 식물 · ${rare.name}</div>` : ''}${badge}<p>${P.minutes}분 공부 완료! 오늘의 정원에 심었어요.</p>
+    body: `${rare ? `<div class="rare-badge">${SPARKLE_ICON}희귀 식물 · ${rare.name}</div>` : ''}${badge}<p>${h.min || P.minutes}분 공부 완료! 오늘의 정원에 심었어요.</p>
            <div class="rewards"><div class="reward${h.luck ? ' lucky-' + h.luck : ''}">${ICON.coin}<b>+${h.total}</b>코인</div>${extras.join('')}</div>
            <ul class="harvest-lines">${lines.join('')}</ul>
            ${gift ? '<p class="sub">남천나무 추가 보상으로 맑은 물 1병을 받았어요.</p>' : ''}
@@ -2449,7 +2508,8 @@ function timerEndedElsewhere(prev) {
     setTimeout(() => showRestDone(live), 300);   // 지갑이 맞춰진 뒤에 표시
     return;
   }
-  const h = rollHarvest(prev.type, prev.id, prev.boosts);
+  const h = rollHarvest(prev.type, prev.id, prev.boosts, prev.startedAt);
+  h.min = Math.round(prev.durationMs / 60000) || 0;
   h.sr = seasonReward(prev.type, prev.startedAt);
   state.done = { type: prev.type, at: end, rare: h.rare };
   if (stageType !== prev.type || stageRare) buildStage(prev.type, 0);
@@ -2473,7 +2533,7 @@ function useItem(key) {
   saveTimer({ ...t, boosts: { ...(t.boosts || {}), water: true } });
   itemEffect('water');
   studyBubble.say('시원한 물이다. 고마워!');
-  toast(`맑은 물을 줬어요. 다 자라면 +${waterBonus(t.type)}코인`);
+  toast(`맑은 물을 줬어요. 다 자라면 +${waterBonus(t.type, t.startedAt)}코인`);
   refreshAll();
 }
 
@@ -2543,13 +2603,15 @@ let plantCardsSig = '';
 function renderPlantCards() {
   const growing = isStudy(state.timer) ? state.timer.type : null;
   const sel = growing || state.settings.selected;
-  const types = ORDER.filter(t => inSeason(t) || t === growing);
+  // 시간 칸마다 고정된 식물 (아직 가진 식물이 없으면 가장 싼 모종을 잠긴 카드로) + 이번 계절 식물
+  const slotTypes = SLOTS.map(m => slotPlant(m) || slotCandidates(m).filter(t => !isOwned(t)).sort((a, b) => PLANTS[a].price - PLANTS[b].price)[0]).filter(Boolean);
+  const types = [...new Set([...slotTypes, ...ORDER.filter(t => asSeasonal(t)), ...(growing ? [growing] : [])])];
   const sig = types.map(t => t + isOwned(t) + isRep(t)).join() + sel + !!growing;
   if (sig === plantCardsSig) return;
   plantCardsSig = sig;
   $('#plantList').innerHTML = types.map(type => {
-    const P = PLANTS[type], owned = isOwned(type), S = plantSeason(type);
-    let meta = `<b>${P.minutes}분</b><span class="dot-sep">·</span>${ICON.coin}${P.coins}`;
+    const P = PLANTS[type], owned = isOwned(type), S = asSeasonal(type) ? plantSeason(type) : null;
+    let meta = `<b>${P.minutes}분</b><span class="dot-sep">·</span>${ICON.coin}${rewardOf(type).coins}`;
     if (!owned) meta = `${ICON.lock}<span>상점 ${P.price}코인</span>`;
     const badge = S ? (isRep(type) ? '이달의 대표' : `${S.name} 한정`) : '';
     const cls = ['plant-card', S ? 'limited' : '', isRep(type) ? 'rep' : '', type === sel ? 'selected' : '', !owned ? 'locked' : ''].join(' ').trim();
@@ -2609,7 +2671,7 @@ function renderItems() {
   const sig = [active, used, w.water, type].join();
   if (sig === itemsSig) return;
   itemsSig = sig;
-  const bonus = waterBonus(type), dim = !used && (!active || !w.water);
+  const bonus = waterBonus(type, active ? t.startedAt : Date.now()), dim = !used && (!active || !w.water);
   $('#itemsRow').innerHTML = `<button class="item-btn water${used ? ' used' : ''}${dim ? ' dim' : ''}" type="button" data-item="water" aria-pressed="${used}">
       ${ICON.water}<span>${used ? '맑은 물 줬어요' : '맑은 물 주기'}<small>${used ? `다 자라면 +${bonus}코인` : `+${bonus}코인 · ${w.water}병 보유`}</small></span></button>`;
 }
@@ -2935,24 +2997,34 @@ function renderShop() {
   $('#shopSeasonTitle').textContent = `${cur.name} 모종`;
   $('#shopSeasonTitle').hidden = $('#shopSeason').hidden = !seasonal.length;
   $('#shopSeason').innerHTML = seasonal.map(seedCard).join('');
-  $('#shopSeeds').innerHTML = ORDER.filter(t => !PLANTS[t].base && !isSeasonal(t)).map(seedCard).join('');
+  $('#shopSeeds').innerHTML = ORDER.filter(t => !PLANTS[t].base && (!isSeasonal(t) || (seasonPassed(t) && !asSeasonal(t)))).map(seedCard).join('');
+  $('#shopSlots').innerHTML = SLOTS.map(m => {
+    const cur = slotPlant(m);
+    const chips = slotCandidates(m).map(t => {
+      const P = PLANTS[t], own = isOwned(t), on = t === cur;
+      return own
+        ? `<button class="slot-chip${on ? ' on' : ''}" type="button" data-fix="${t}" aria-pressed="${on}">${staticSVG(t, false)}<span>${P.name}</span>${on ? ICON.check : ''}</button>`
+        : `<button class="slot-chip locked" type="button" data-shopto="${t}">${staticSVG(t, false)}<span>${P.name}</span><small>${ICON.coin}${P.price}</small></button>`;
+    }).join('');
+    return `<div class="slot-row"><div class="slot-head"><b>${m}분</b><span>${ICON.coin}${SLOT_REWARD[m].coins}</span></div><div class="slot-chips">${chips}</div></div>`;
+  }).join('');
   $('#shopItems').innerHTML = waterCard() + exchangeCard();
 }
 function seedCard(type) {
-  const P = PLANTS[type], w = state.wallet, owned = isOwned(type), S = plantSeason(type);
+  const P = PLANTS[type], w = state.wallet, owned = isOwned(type), S = asSeasonal(type) ? plantSeason(type) : null, past = isSeasonal(type) && !S;
   const price = `<span class="price">${ICON.coin}${P.price}</span>`;
   let foot;
-  if (owned) foot = `<span class="owned-badge">${ICON.check}${S ? `이번 ${S.name} 보유` : '보유 중'}</span><button class="btn small" type="button" data-grow="${type}">키우러 가기</button>`;
+  if (owned) foot = `<span class="owned-badge">${ICON.check}보유 중</span><button class="btn small" type="button" data-grow="${type}">키우러 가기</button>`;
   else if (w.coins < P.price) foot = price + `<button class="btn small" type="button" disabled>${P.price - w.coins}코인 부족</button>`;
   else foot = price + `<button class="btn small" type="button" data-buy="${type}">구매하기</button>`;
   const ribbon = S ? `<span class="ribbon${isRep(type) ? '' : ' plain'}">${isRep(type) ? '이달의 대표 식물' : `${S.name} 한정`}</span>` : '';
   return `<article class="shop-item${owned ? ' owned' : ''}${S ? ' seasonal ' + P.season : ''}" id="shop-${type}">
     ${ribbon}
     <div class="si-art">${staticSVG(type, true)}</div>
-    <div class="si-no">No.${P.no} · ${S ? `${S.name} 모종` : '모종'}</div>
+    <div class="si-no">No.${P.no} · ${S ? `${S.name} 모종` : past ? `지난 ${plantSeason(type).name} 식물` : '모종'}</div>
     <div class="si-name">${P.name}</div><div class="si-latin">${P.latin}</div>
     <p class="si-desc">${P.desc}</p>
-    <div class="si-meta"><span class="chip">${ICON.clock}${P.minutes}분</span><span class="chip">기본 ${ICON.coin}${P.coins} + 보너스</span>${S ? `<span class="chip season">${seasonIcon(P.season)}${S.coin} ${P.sc}개</span>` : ''}${P.gift ? '<span class="chip gift">추가 보상 · 맑은 물 1병</span>' : ''}</div>
+    <div class="si-meta"><span class="chip">${ICON.clock}${P.minutes}분</span><span class="chip">기본 ${ICON.coin}${rewardOf(type).coins} + 보너스</span>${S ? `<span class="chip season">${seasonIcon(P.season)}${S.coin} ${P.sc}개</span>` : ''}${P.gift ? '<span class="chip gift">추가 보상 · 맑은 물 1병</span>' : ''}</div>
     <div class="si-foot">${foot}</div></article>`;
 }
 function waterCard() {
@@ -3005,13 +3077,13 @@ function doExchange(amt) {
 }
 function buySeed(type) {
   const P = PLANTS[type];
-  if (isOwned(type) || !inSeason(type)) return;
+  if (isOwned(type) || !usable(type) || P.base) return;
   if (state.wallet.coins < P.price) { toast('코인이 부족해요.'); return; }
   openModal({
     art: staticSVG(type, true),
     title: `${P.name} 모종을 살까요?`,
     body: `<p><b>${P.price}코인</b>을 사용해요. ${P.minutes}분 공부하면 다 자라요.</p>
-           <p class="sub">구매 후 남는 코인: ${state.wallet.coins - P.price}${isSeasonal(type) ? `<br>${plantSeason(type).name}이 끝날 때까지 키울 수 있어요. 다음 ${plantSeason(type).name}에는 다시 사야 해요.` : ''}</p>`,
+           <p class="sub">구매 후 남는 코인: ${state.wallet.coins - P.price}${asSeasonal(type) ? `<br>${plantSeason(type).name}이 끝나도 ${P.minutes}분 칸 식물로 계속 키울 수 있어요.` : `<br>상점에서 ${P.minutes}분 칸에 고정해서 키워요.`}</p>`,
     actions: [ { label: '취소', cls: 'soft', autofocus: true },
       { label: '구매하기', keepOpen: true, onClick: () => {
           let ok = false;
@@ -3034,8 +3106,19 @@ function buyItem(key) {
 }
 function goGrow(type) {
   if (isStudy(state.timer)) toast('지금 키우는 식물을 마친 뒤 고를 수 있어요.');
-  else if (canGrow(type)) selectPlant(type);
+  else if (canGrow(type)) { if (!asSeasonal(type)) fixSlot(type, true); selectPlant(type); }
   switchView('study');
+}
+/** 시간 칸에 식물 고정 (상점) */
+function fixSlot(type, quiet) {
+  const m = PLANTS[type].minutes;
+  if (!canGrow(type) || asSeasonal(type) || !SLOT_REWARD[m]) return;
+  const old = slotPlant(m);
+  state.settings.slots = { ...(state.settings.slots || {}), [m]: type };
+  if (!isStudy(state.timer) && state.settings.selected === old) { state.settings.selected = type; state.done = null; }
+  saveSettings(); plantCardsSig = '';
+  if (!quiet) toast(`${m}분 칸을 ${josa(PLANTS[type].name, '으로', '로')} 고정했어요.`);
+  syncStageFromState(); refreshAll();
 }
 function flashShopItem(type) {
   const el = document.getElementById('shop-' + type); if (!el) return;
@@ -3059,7 +3142,7 @@ function dexStats() {
 }
 function dexHint(type) {
   const P = PLANTS[type];
-  if (isSeasonal(type) && !inSeason(type)) return `${plantSeason(type).name}에만 만날 수 있어요`;
+  if (!usable(type)) return `${plantSeason(type).name}에 만날 수 있어요`;
   if (!isOwned(type)) return `상점에서 ${P.price}코인`;
   return `${P.minutes}분 공부하면 만나요`;
 }
@@ -3141,7 +3224,7 @@ function showDexPlant(type) {
     : [['만나는 방법', dexHint(type)], ['희귀 모습', '미발견']];
   const acts = [{ label: '닫기', cls: 'soft', autofocus: true }];
   if (canGrow(type)) acts.push({ label: '키우러 가기', onClick: () => goGrow(type) });
-  else if (!isOwned(type)) acts.push({ label: '상점 보기', onClick: () => { switchView('shop'); setTimeout(() => flashShopItem(type), 80); } });
+  else if (!isOwned(type) && usable(type)) acts.push({ label: '상점 보기', onClick: () => { switchView('shop'); setTimeout(() => flashShopItem(type), 80); } });
   const rv = !!e.rare && dexRareView.has(type);
   openModal({
     art: `<div class="dex-detail"><span class="dex-num">No.${pad(ORDER.indexOf(type) + 1)}</span>
@@ -3199,6 +3282,8 @@ function achStats() {
   const recs = [];
   for (const k in state.records) (state.records[k] || []).forEach(r => { if (r && PLANTS[r.type]) recs.push({ ...r, day: k }); });
   const byDay = {}, rareDay = {}, types = new Set(), rareTypes = new Set();
+  // 계절 식물을 그 계절에 키운 기록만 (계절이 지나 일반 식물로 키운 건 계절 업적에 안 셈)
+  const inSeasonRec = r => isSeasonal(r.type) && seasonOf(r.startedAt || r.completedAt).key === PLANTS[r.type].season;
   let min = 0;
   recs.forEach(r => {
     const m = Number(r.minutes) || 0; min += m; byDay[r.day] = (byDay[r.day] || 0) + m; types.add(r.type);
@@ -3214,9 +3299,9 @@ function achStats() {
     rest: Object.values(w.restLog || {}).reduce((a, b) => a + (Number(b) || 0), 0),
     water: recs.filter(r => r.boosts && (r.boosts.water || r.boosts.nutrient)).length,
     ...Object.fromEntries(Object.keys(SEASONS).flatMap(k => [
-      ['seas_' + k, recs.filter(r => isSeasonal(r.type) && PLANTS[r.type].season === k).length],
+      ['seas_' + k, recs.filter(r => inSeasonRec(r) && PLANTS[r.type].season === k).length],
       // 같은 해 그 계절 식물 중 가장 많이 키운 종류 수 (3종이면 달성)
-      ['set_' + k, Math.max(0, ...Object.entries(groups).filter(([g]) => g.endsWith('-' + k)).map(([, g]) => g.filter(t => types.has(t)).length))]
+      ['set_' + k, Math.max(0, ...Object.entries(groups).filter(([g]) => g.endsWith('-' + k)).map(([, g]) => g.filter(t => recs.some(r => r.type === t && inSeasonRec(r))).length))]
     ])),
     named: recs.filter(r => r.name).length, memo: recs.filter(r => r.memo).length,
     rareDay: Math.max(0, ...Object.values(rareDay)), mintName: recs.filter(r => r.type === 'rosemary' && r.name).length,
@@ -3487,7 +3572,7 @@ function tick() {
   const today = dateKey();
   if (today !== state.today) {
     state.today = today;
-    if (!isStudy(state.timer) && !canGrow(state.settings.selected)) { state.settings.selected = 'primrose'; saveSettings(); state.done = null; }
+    if (!isStudy(state.timer) && !pickable(state.settings.selected)) { state.settings.selected = firstPick(); saveSettings(); state.done = null; }
     if (state.view === 'garden') claimAttendance();
     syncStageFromState();
     refreshAll();
@@ -3543,7 +3628,8 @@ function init() {
     const type = card.dataset.type, P = PLANTS[type];
     if (isStudy(state.timer)) { toast('공부 중에는 식물을 바꿀 수 없어요.'); return; }
     if (!isOwned(type)) { switchView('shop'); flashShopItem(type); toast(`${P.name} 모종은 상점에서 ${P.price}코인에 살 수 있어요.`); return; }
-    if (!inSeason(type)) { toast(`${josa(P.name, '은', '는')} ${plantSeason(type).name}에만 키울 수 있어요.`); return; }
+    if (!usable(type)) { toast(`${josa(P.name, '은', '는')} ${plantSeason(type).name}에만 키울 수 있어요.`); return; }
+    if (!asSeasonal(type)) fixSlot(type, true);
     selectPlant(type);
   });
 
@@ -3602,7 +3688,9 @@ function init() {
   // 상점
   $('#viewShop').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.buy) buySeed(b.dataset.buy);
+    if (b.dataset.fix) fixSlot(b.dataset.fix);
+    else if (b.dataset.shopto) flashShopItem(b.dataset.shopto);
+    else if (b.dataset.buy) buySeed(b.dataset.buy);
     else if (b.dataset.buyItem) buyItem(b.dataset.buyItem);
     else if (b.dataset.grow) goGrow(b.dataset.grow);
     else if (b.dataset.ex) exchangeStep(b.dataset.ex);
@@ -3779,7 +3867,7 @@ function cloudApplyLedger(entries) {
   markCloudLoaded('led');
   state.wallet = walletFromLedger(entries);
   Store.write(LS_KEYS.wallet, state.wallet);
-  if (!canGrow(state.settings.selected) && !isStudy(state.timer)) state.settings.selected = 'primrose';
+  if (!pickable(state.settings.selected) && !isStudy(state.timer)) state.settings.selected = firstPick();
   plantCardsSig = ''; itemsSig = '';
   syncStageFromState(); refreshAll();
   setTimeout(settleSeasons, 400);
