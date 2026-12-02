@@ -640,6 +640,11 @@ button{font-family:inherit;color:inherit}
 .dex-pair figure{margin:0;display:flex;flex-direction:column;align-items:center}
 .modal-art .dex-pair svg{height:122px}
 .dex-pair figcaption{font-size:12px;color:var(--muted);margin-top:2px}
+.dex-season{display:inline-flex;align-items:center;gap:5px;margin:0 0 4px;font-size:12.5px;font-weight:700;color:#9c4a26;background:#fbe8d9;border-radius:999px;padding:2px 11px 2px 8px}
+.dex-season .ico{width:15px;height:15px}
+.dex-season.winter{color:#2f6195;background:#e3effa}
+.dex-season.spring{color:#b04a70;background:#fde6ee}
+.dex-season.summer{color:#8a6410;background:#fff1cc}
 .dex-rows{margin:10px auto 0;max-width:290px;font-size:13.5px;text-align:left}
 .dex-rows div{display:flex;justify-content:space-between;gap:12px;padding:5px 2px;border-bottom:1px dashed var(--line)}
 .dex-rows div:last-child{border-bottom:0}
@@ -945,7 +950,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.5.0 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.5.1 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -1480,6 +1485,8 @@ function slotPlant(m) {
 /** 공부 화면에서 고를 수 있는 식물: 시간 칸에 고정된 식물 + 이번 계절 식물 */
 const pickable = type => canGrow(type) && (asSeasonal(type) || SLOTS.some(m => slotPlant(m) === type));
 const firstPick = () => slotPlant(5) || 'primrose';
+/** '2026년 가을 식물'처럼 처음 나온 계절 */
+const seasonLabel = type => isSeasonal(type) ? `${PLANTS[type].year}년 ${plantSeason(type).name} 식물` : '';
 /** 계절 코인 — 시작한 계절의 코인으로 주고, 그 계절이 이미 끝났다면 바로 일반 코인으로 */
 function seasonReward(type, startedAt) {
   const P = PLANTS[type]; if (!P || !P.sc || !asSeasonal(type, startedAt || Date.now())) return null;
@@ -3021,7 +3028,7 @@ function seedCard(type) {
   return `<article class="shop-item${owned ? ' owned' : ''}${S ? ' seasonal ' + P.season : ''}" id="shop-${type}">
     ${ribbon}
     <div class="si-art">${staticSVG(type, true)}</div>
-    <div class="si-no">No.${P.no} · ${S ? `${S.name} 모종` : past ? `지난 ${plantSeason(type).name} 식물` : '모종'}</div>
+    <div class="si-no">No.${P.no} · ${S ? `${S.name} 모종` : past ? seasonLabel(type) : '모종'}</div>
     <div class="si-name">${P.name}</div><div class="si-latin">${P.latin}</div>
     <p class="si-desc">${P.desc}</p>
     <div class="si-meta"><span class="chip">${ICON.clock}${P.minutes}분</span><span class="chip">기본 ${ICON.coin}${rewardOf(type).coins} + 보너스</span>${S ? `<span class="chip season">${seasonIcon(P.season)}${S.coin} ${P.sc}개</span>` : ''}${P.gift ? '<span class="chip gift">추가 보상 · 맑은 물 1병</span>' : ''}</div>
@@ -3232,7 +3239,7 @@ function showDexPlant(type) {
       <div class="dex-flip${on ? '' : ' unknown'}${rv ? ' show-rare' : ''}" id="dexFlip" data-type="${type}"><span class="dex-v base">${staticSVG(type, true)}</span>${e.rare ? `<span class="dex-v rare">${staticSVG(type, true, true)}</span>` : ''}${dexStarBtn(type, e, rv, true)}</div>
       <button class="dex-nav" type="button" data-dexnav="1" aria-label="다음 식물">${CHEVRON_R}</button></div>`,
     title: rv ? R.name : P.name,
-    body: `<p class="sub">${P.latin} · ${P.minutes}분</p><p>${P.desc}</p>
+    body: `${isSeasonal(type) ? `<p class="dex-season ${P.season}">${seasonIcon(P.season)}${seasonLabel(type)}</p>` : ''}<p class="sub">${P.latin} · ${P.minutes}분</p><p>${P.desc}</p>
            <div class="dex-rows">${rows.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>`,
     actions: acts
   });
