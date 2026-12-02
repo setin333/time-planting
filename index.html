@@ -946,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.5.3 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.5.4 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -3651,7 +3651,7 @@ function init() {
     const nav = e.target.closest('[data-slotnav]');
     if (nav) { const [m, d] = nav.dataset.slotnav.split(':').map(Number); slotNav(m, d); return; }
     const pin = e.target.closest('[data-pin]');
-    if (pin) { fixSlot(pin.dataset.pin); plantCardsSig = ''; renderPlantCards(); return; }
+    if (pin) { const t = pin.dataset.pin; fixSlot(t); state.slotEdit = { ...(state.slotEdit || {}), [PLANTS[t].minutes]: false }; plantCardsSig = ''; renderPlantCards(); return; }
     const ed = e.target.closest('[data-slotedit]');
     if (ed) { const m = +ed.dataset.slotedit; state.slotEdit = { ...(state.slotEdit || {}), [m]: !(state.slotEdit && state.slotEdit[m]) }; renderPlantCards(); return; }
     const card = e.target.closest('.plant-card'); if (!card) return;
