@@ -923,7 +923,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.4.6 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.4.7 · 2026.12.02</span>
         </p>
       </aside>
 
@@ -3067,8 +3067,14 @@ const meter = (label, n, total, cls = '') =>
   `<div class="dex-meter ${cls}"><span>${label}</span><b>${n}/${total}</b><i style="--p:${(n / total).toFixed(3)}"></i></div>`;
 /* 도감 · 업적은 한 쪽에 9칸씩 */
 const DEX_PAGE = 9;
+/** 업적은 두 줄씩: 화면에 놓인 칸 수 × 2 (휴대폰처럼 한 줄에 하나면 4개) */
+function achPageSize() {
+  const el = $('#achList'), cols = el ? getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length : 3;
+  return cols >= 2 ? cols * 2 : 4;
+}
 function pageOf(kind, list) {
-  const pages = Math.max(1, Math.ceil(list.length / DEX_PAGE));
+  const size = kind === 'ach' ? achPageSize() : DEX_PAGE;
+  const pages = Math.max(1, Math.ceil(list.length / size));
   state.dexPage = state.dexPage || {};
   const p = Math.min(Math.max(0, state.dexPage[kind] || 0), pages - 1);
   state.dexPage[kind] = p;
@@ -3077,7 +3083,7 @@ function pageOf(kind, list) {
   pager.innerHTML = pages < 2 ? '' : `<button class="dex-nav" type="button" data-page="-1" aria-label="이전 쪽" ${p === 0 ? 'disabled' : ''}>${CHEVRON_L}</button>
     ${Array.from({ length: pages }, (_, i) => `<button class="pg-dot${i === p ? ' on' : ''}" type="button" data-page-to="${i}" aria-label="${i + 1}쪽"${i === p ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}
     <button class="dex-nav" type="button" data-page="1" aria-label="다음 쪽" ${p === pages - 1 ? 'disabled' : ''}>${CHEVRON_R}</button>`;
-  return list.slice(p * DEX_PAGE, (p + 1) * DEX_PAGE);
+  return list.slice(p * size, (p + 1) * size);
 }
 function renderDex() {
   const ach = state.dexSub === 'ach';
@@ -3095,7 +3101,7 @@ function renderDex() {
       <span class="dex-no">No.${pad(i + 1)}</span>
       <span class="dex-art"><span class="dex-v base">${staticSVG(t, true)}</span>${e.rare ? `<span class="dex-v rare">${staticSVG(t, true, true)}</span>` : ''}</span>
       <span class="dex-name"><span class="v-base">${P.name}</span>${e.rare ? `<span class="v-rare">${RARE[t].name}</span>` : ''}</span>
-      <span class="dex-sub"><span class="v-base">${on ? `${e.count}번 키움 · ${fmtMinutes(e.minutes)}` : dexHint(t)}</span>${e.rare ? `<span class="v-rare">희귀 · ${e.rare}번 만남</span>` : ''}</span>
+      <span class="dex-sub"><span class="v-base">${on ? `${e.count}번 키움 · ${fmtMinutes(e.minutes)}` : dexHint(t)}</span>${e.rare ? `<span class="v-rare">희귀 · ${e.rare}번 키움</span>` : ''}</span>
       ${dexStarBtn(t, e, rv)}
     </div>`;
   }).join('');
@@ -3551,6 +3557,9 @@ function init() {
     const b = e.target.closest('[data-af]'); if (!b) return;
     state.achFilter = b.dataset.af; state.dexPage = { ...(state.dexPage || {}), ach: 0 }; renderDex();
   });
+  // 창 크기가 바뀌면 업적 한 쪽 개수(두 줄)도 다시 맞춤
+  let achResize = 0;
+  addEventListener('resize', () => { clearTimeout(achResize); achResize = setTimeout(() => { if (state.view === 'dex' && state.dexSub === 'ach') renderDex(); }, 200); });
   $('#dexPager').addEventListener('click', e => {
     const kind = state.dexSub === 'ach' ? 'ach' : 'plants', pg = state.dexPage || (state.dexPage = {});
     const step = e.target.closest('[data-page]'), to = e.target.closest('[data-page-to]');
