@@ -188,6 +188,11 @@ button{font-family:inherit;color:inherit}
 .pc-meta svg{width:13px;height:13px}
 .pc-meta .dot-sep{color:var(--muted);margin:0 1px}
 .pc-meta .ltd{color:#b14a2f;font-weight:500}
+.pc-sc{display:inline-flex;align-items:center;gap:1px;margin-left:4px}
+.pc-sc svg{width:12px;height:12px}
+.plant-card.limited .pc-meta{gap:2px}
+.plant-card.limited .pc-meta .dot-sep{margin:0}
+.plant-card.limited .pc-sc{margin-left:3px}
 
 /* 사이드: 오늘의 정원 미리보기 */
 .mini-garden{
@@ -953,7 +958,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.7.2 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.7.3 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -2785,7 +2790,8 @@ function renderPlantCards() {
   plantCardsSig = sig;
   $('#plantList').innerHTML = types.map(type => {
     const P = PLANTS[type], owned = isOwned(type), S = asSeasonal(type) ? plantSeason(type) : null;
-    let meta = `<b>${P.minutes}분</b><span class="dot-sep">·</span>${ICON.coin}${rewardOf(type).coins}`;
+    const rw = rewardOf(type);
+    let meta = `<b>${P.minutes}분</b><span class="dot-sep">·</span>${ICON.coin}${rw.coins}${S && rw.sc ? `<span class="pc-sc" title="${S.coin} ${rw.sc}개">${seasonIcon(P.season)}${rw.sc}</span>` : ''}`;
     if (!owned) meta = `${ICON.lock}<span>상점 ${P.price}코인</span>`;
     const badge = S ? (isRep(type) ? '이달의 대표' : `${S.name} 한정`) : '';
     const cls = ['plant-card', S ? 'limited' : '', isRep(type) ? 'rep' : '', type === sel ? 'selected' : '', !owned ? 'locked' : ''].join(' ').trim();
