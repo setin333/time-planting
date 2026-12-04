@@ -953,7 +953,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.7.1 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.7.2 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -2693,7 +2693,7 @@ function useItem(key) {
     saveTimer({ ...t, boosts: { ...(t.boosts || {}), star: true } });
     itemEffect('star');
     studyBubble.say('반짝반짝… 뭔가 특별하게 자랄 것 같아!');
-    toast(`별빛 가루를 뿌렸어요. 희귀하게 필 확률 ${Math.round(RARE_P * 100)}% → ${Math.round(RARE_P * ITEMS.star.mult * 100)}%`);
+    toast('별빛 가루를 뿌렸어요. 희귀하게 필 확률이 2배가 됐어요.');
     refreshAll(); return;
   }
   key = 'water';
@@ -2858,11 +2858,11 @@ function renderItems() {
   if (sig === itemsSig) return;
   itemsSig = sig;
   const bonus = waterBonus(type, active ? t.startedAt : Date.now()), dim = !used && (!active || !w.water);
-  const pct = Math.round(RARE_P * ITEMS.star.mult * 100), sDim = !sUsed && (!active || !w.star || !hasRare);
+  const sDim = !sUsed && (!active || !w.star || !hasRare);
   $('#itemsRow').innerHTML = `<button class="item-btn water${used ? ' used' : ''}${dim ? ' dim' : ''}" type="button" data-item="water" aria-pressed="${used}">
       ${ICON.water}<span>${used ? '맑은 물 줬어요' : '맑은 물 주기'}<small>${used ? `다 자라면 +${bonus}코인` : `+${bonus}코인 · ${w.water}병 보유`}</small></span></button>` +
     (w.star || sUsed ? `<button class="item-btn star${sUsed ? ' used' : ''}${sDim ? ' dim' : ''}" type="button" data-item="star" aria-pressed="${sUsed}">
-      ${ICON.star}<span>${sUsed ? '별빛 가루 뿌렸어요' : '별빛 가루 뿌리기'}<small>${sUsed ? `희귀 확률 ${pct}%` : `희귀 확률 2배 · ${w.star}병 보유`}</small></span></button>` : '');
+      ${ICON.star}<span>${sUsed ? '별빛 가루 뿌렸어요' : '별빛 가루 뿌리기'}<small>${sUsed ? '희귀 확률 2배' : `희귀 확률 2배 · ${w.star}병 보유`}</small></span></button>` : '');
 }
 
 function stageIndex(p) { return p >= 1 ? 5 : Math.min(4, Math.floor(p * 5)); }
@@ -3224,7 +3224,7 @@ function starCard() {
   return `<article class="shop-item item" id="shop-star">
     <div class="si-art icon star">${ICON.star}</div>
     <div class="si-no">아이템 · 계절 코인 전용</div><div class="si-name">별빛 가루</div><div class="si-latin">${josa(cur.coin, '으로', '로')} 사요</div>
-    <p class="si-desc">공부 중인 식물에게 뿌리면 희귀하게 필 확률이 2배가 돼요 (${Math.round(RARE_P * 100)}% → ${Math.round(RARE_P * it.mult * 100)}%). 맑은 물과 함께 쓸 수 있어요.</p>
+    <p class="si-desc">공부 중인 식물에게 뿌리면 희귀하게 필 확률이 2배가 돼요. 맑은 물과 함께 쓸 수 있어요.</p>
     <div class="si-meta"><span class="chip">보유 ${w.star}병</span><span class="chip">${seasonIcon(cur.key)}${cur.coin} ${have}개 보유</span></div>
     <div class="si-foot"><span class="price season">${seasonIcon(cur.key)}${it.season}</span>
       <button class="btn small gold" type="button" data-buy-item="star" ${lack ? 'disabled' : ''}>${lack ? `${cur.coin} ${it.season - have}개 부족` : '구매하기'}</button></div></article>`;
@@ -3401,7 +3401,7 @@ function dexStarBtn(t, e, rv, big) {
 }
 function toggleDexRare(t) {
   const e = dexStats()[t];
-  if (!e.rare) { toast(`희귀 모습 미발견 · 다 키우면 ${Math.round(RARE_P * 100)}% 확률로 피어나요`); return; }
+  if (!e.rare) { toast('희귀 모습 미발견 · 다 키우면 가끔 피어나요'); return; }
   const rv = !dexRareView.has(t);
   if (rv) dexRareView.add(t); else dexRareView.delete(t);
   document.querySelectorAll(`[data-dex="${t}"], #dexFlip[data-type="${t}"]`).forEach(el => el.classList.toggle('show-rare', rv));
