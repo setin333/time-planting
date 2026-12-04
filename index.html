@@ -50,7 +50,8 @@ body{
   -webkit-font-smoothing:antialiased;
   min-height:100vh;
 }
-button{font-family:inherit;color:inherit}
+button{font-family:inherit;color:inherit;touch-action:manipulation}
+.plant-card,.dex-item,.g-plant,[role="button"]{touch-action:manipulation}
 .hidden-defs{position:absolute;width:0;height:0;overflow:hidden}
 
 /* =========================================================
@@ -958,7 +959,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.7.3 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.7.4 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -3799,6 +3800,18 @@ function tick() {
    14. 이벤트 연결 & 초기화
    ========================================================= */
 function init() {
+  // 연속 두 번 눌림 방지: 같은 버튼을 0.35초 안에 다시 누르면 무시 (날짜 · 페이지 넘기기 화살표는 빠르게 눌러도 됨)
+  const TAP_GAP = 350, RAPID = '#prevDay, #nextDay, [data-slotnav], [data-page], [data-page-to], [data-dexnav]';
+  let lastTap = { key: '', at: 0 };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button, [role="button"], .plant-card, .dex-item, .g-plant');
+    if (!el || el.closest(RAPID)) return;
+    const key = el.id || (el.className.toString() + '|' + JSON.stringify(el.dataset) + '|' + el.textContent.trim().slice(0, 40));
+    const now = performance.now();
+    if (key === lastTap.key && now - lastTap.at < TAP_GAP) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    lastTap = { key, at: now };
+  }, true);
+
   loadAll();
   renderSoundBtn();
 
