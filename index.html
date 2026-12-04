@@ -329,7 +329,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .garden-frame.sky-day{background:linear-gradient(#9fd5f3 0%,#c6e7f8 55%,#e9f6fc 100%);border-color:#b2d4e6}
 .garden-frame.sky-night{background:linear-gradient(#111a38 0%,#212c55 55%,#36426f 100%);border-color:#2c3762}
 .garden-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.garden-sky svg{position:absolute;inset:0;width:100%;height:100%}
+.garden-sky > svg{position:absolute;inset:0;width:100%;height:100%}
 .garden-frame .garden-bed{position:relative}
 .sky-night .garden-bed{background-image:repeating-linear-gradient(to bottom,transparent 0 160px,#759a63 160px 164px,#638a55 164px 167px,#94795a 167px 190px)}
 .sky-night .garden-empty{color:#cfd6f0}
@@ -376,7 +376,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .egg-ufo.bye{animation:ufoBye 2.2s ease-in 1.1s forwards;pointer-events:none}
 .egg-ufo.bye .ufo-hi{opacity:1;transform:none}
 @keyframes ufoBye{to{transform:translate(60vw,-200px) scale(.3);opacity:0}}
-.egg-aurora{position:absolute;left:0;top:0;width:100%;height:125px;filter:blur(5px)}
+.garden-sky .egg-aurora{position:absolute;left:0;top:0;width:100%;height:125px;filter:blur(5px)}
 .egg-aurora .au{animation:auroraSway 10s ease-in-out infinite alternate}
 .egg-aurora .a2{animation-duration:13s;animation-delay:-4s}.egg-aurora .a3{animation-duration:16s;animation-delay:-8s}
 @keyframes auroraSway{from{transform:translateX(-40px);opacity:.55}to{transform:translateX(40px);opacity:1}}
@@ -397,10 +397,12 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .egg-wx i{position:absolute;top:-24px;animation:wxFall linear infinite}
 @keyframes wxFall{to{top:calc(100% + 12px);transform:translateX(var(--dx)) rotate(var(--rot))}}
 .egg-wx.winter i{width:calc(6px * var(--s));height:calc(6px * var(--s));border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(90,120,160,.45)}
-.egg-wx.summer i{width:1.6px;height:17px;background:linear-gradient(rgba(170,205,245,0),rgba(140,180,230,.9));transform:rotate(12deg)}
+.egg-wx.summer i{width:2px;height:20px;border-radius:1px;background:linear-gradient(rgba(210,225,245,0),rgba(225,236,250,.95));transform:rotate(12deg)}
 .egg-wx.spring i{width:calc(9px * var(--s));height:calc(7px * var(--s));background:#f7b6cb;border-radius:80% 0 80% 0;box-shadow:inset -1px -1px 0 #f29ab6}
 .egg-wx.autumn i{width:calc(11px * var(--s));height:calc(8px * var(--s));border-radius:0 80% 0 80%;background:var(--c)}
-@media (prefers-reduced-motion:reduce){.egg-layer *,.egg-aurora .au{animation:none!important}}
+.egg-overcast{position:absolute;inset:0;background:linear-gradient(rgba(92,106,126,.62),rgba(128,140,158,.48) 55%,rgba(150,160,172,.32));animation:overcastIn 1.2s ease-out both}
+@keyframes overcastIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.egg-layer *,#gardenSkyFx *{animation:none!important}}
 .sky-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border-radius:999px;padding:3px 11px;background:#e3f2fb;color:#3f7fa3}
 .sky-chip.night{background:#2a3561;color:#e9ecfb}
 .sky-chip svg{width:15px;height:15px}
@@ -1052,7 +1054,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.9.0 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.9.1 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -3209,7 +3211,7 @@ const EGG_ART = {
     <path d="M25 10L65 58M65 10L25 58M45 10V58M25 34H65" stroke="#7a5a3a" stroke-width=".7" opacity=".55"/><circle cx="45" cy="36" r="7.5" fill="#bfe2f5" stroke="#7a5a3a" stroke-width="1"/>
     <circle cx="45" cy="15.5" r="3.2" fill="#2f6fbf"/><path d="M45 12.3a3.2 3.2 0 0 1 0 6.4a1.6 1.6 0 0 1 0 -3.2a1.6 1.6 0 0 0 0 -3.2z" fill="#d94a3a"/></g></svg></div>`,
   weather: k => {
-    const n = k === 'summer' ? 44 : 28, dur = { winter: [7, 12], spring: [8, 13], summer: [.8, 1.3], autumn: [7, 11] }[k];
+    const n = k === 'summer' ? 64 : 28, dur = { winter: [7, 12], spring: [8, 13], summer: [.8, 1.3], autumn: [7, 11] }[k];
     const leaf = ['#e0742c', '#c9473a', '#e8a23a', '#a8642e'];
     let h = `<div class="egg-wx ${k}">`;
     for (let i = 0; i < n; i++) {
@@ -3226,16 +3228,17 @@ function renderEggs() {
   if (!e || state.view !== 'garden') return;
   const calm = reducedMotion();
   const sp = e.special && (!calm || ['shades', 'friedegg', 'aurora'].includes(e.special)) ? e.special : null;
-  let front = '';
+  let front = '', behind = e.weather === 'summer' && !calm ? '<div class="egg-overcast"></div>' : '';   // 비 오는 날은 하늘이 흐리게
   if (sp === 'shades' || sp === 'friedegg') {
     const sun = skyBodyRect('.sky-sun') || { x: Math.max(60, fx.clientWidth - 54), y: 50, r: 26, own: true };
     front += EGG_ART[sp](sun);
-  } else if (sp === 'aurora') back.innerHTML = EGG_ART.aurora();
+  } else if (sp === 'aurora') behind += EGG_ART.aurora();
   else if (sp) front += EGG_ART[sp]();
-  if (e.xmas && !calm) front += EGG_ART.santa(skyBodyRect('.sky-moon'));
-  if (e.seollal) front += EGG_ART.kite();
+  // 산타 썰매 · 방패연은 식물 뒤 하늘에
+  if (e.xmas && !calm) behind += EGG_ART.santa(skyBodyRect('.sky-moon'));
+  if (e.seollal) behind += EGG_ART.kite();
   if (e.weather && !calm) front += EGG_ART.weather(e.weather);
-  fx.innerHTML = front;
+  fx.innerHTML = front; back.innerHTML = behind;
   if (sp) markEgg(sp);
 }
 let skyShown = '';
