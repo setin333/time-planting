@@ -347,7 +347,7 @@ const DEFAULT_TASKS = [
   { id: 't1', due: '2026-12-03', label: '12/4 이전', text: '미디어중국어 녹음 (1시간 30분)' },
   { id: 't2', due: '2026-12-06', text: '노인상담 축어록' },
   { id: 't3', due: '2026-12-04', text: '중국인 친구와 녹음 수정 (30분~1시간)' },
-  { id: 't5', due: '2026-12-06', label: '12/5~6', text: '디지털리터러시 보고서 80% 완성' },
+  { id: 't5', due: '2026-12-06', label: '12/5 (토) ~ 12/6 (일)', text: '디지털리터러시 보고서 80% 완성' },
   { id: 't6', due: '2026-12-11', text: '미디어중국어 쪽지시험', note: '준비 시간은 공부시간에 포함' },
   { id: 't7', due: '2026-12-15', text: '디지털리터러시 보고서 마무리 및 제출' },
 ];
@@ -397,7 +397,7 @@ let pickedDate = null;   // null = 오늘
 let editing = null;
 let editMode = false;   // 공부 기록 탭: 수정하기 눌렀을 때만 입력칸 · 고치기      // 수정 중인 기록 id
 
-const META_V = 3, READ_MAX = 5, READ_REQ = 2;
+const META_V = 4, READ_MAX = 5, READ_REQ = 2;
 const readCount = r => { let c = 0; for (let n = 1; n <= READ_MAX; n++) if (r[n]) c = n; return c; };
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
@@ -410,6 +410,9 @@ function normMeta(m) {
   }
   let tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
   const v = Number(m.v) || 1;
+  if (v < 4) {   // v4: 12/5~6에 요일 표시
+    tasks = tasks.map(t => t.id === 't5' && t.label === '12/5~6' ? { ...t, label: '12/5 (토) ~ 12/6 (일)' } : t);
+  }
   if (v < 3) {   // v3: 디지털리터러시 보고서 마감 12/15(화)
     tasks = tasks.map(t => t.id === 't7' && t.due === '2026-12-16' ? { ...t, due: '2026-12-15' } : t);
   }
