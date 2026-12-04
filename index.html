@@ -946,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.6.1 · 2026.12.04</span>
+          <span class="app-version">나의 공부 정원 v2.6.2 · 2026.12.04</span>
         </p>
       </aside>
 
@@ -2386,11 +2386,11 @@ const Sound = {
       });
     });
   },
-  /** 업적 보상 받을 때: 부드러운 종소리 세 음 (포롱) */
-  coin() {
+  /** 코인 받을 때 (업적 · 출석 · 공부 완료): 부드러운 종소리 세 음 (포롱) */
+  coin(delaySec = 0) {
     if (!state.settings.sound) return;
     const ctx = this.ensure(); if (!ctx) return;
-    const t0 = ctx.currentTime + 0.02;
+    const t0 = ctx.currentTime + 0.02 + delaySec;
     [1318.5, 1568, 2093].forEach((f, i) => {
       const t = t0 + i * 0.06;
       [['sine', 1, 0.16, 0.7 - i * 0.05], ['triangle', 2, 0.02, 0.4]].forEach(([wave, mul, vol, len]) => {
@@ -2559,7 +2559,7 @@ function finishStudy(t) {
   celebrate(t.type);
   refreshAll();
   document.title = `${josa(PLANTS[t.type].name, '이', '가')} 다 자랐어요! · 나의 공부 정원`;
-  if (added) showStudyDone(t.type, h, end, live, true, gift, t.id);
+  if (added) { showStudyDone(t.type, h, end, live, true, gift, t.id); Sound.coin(live ? 0.95 : 0.1); }   // 완료 알림음 뒤에 이어서
 }
 /** 식물 완성 축하 창 — 사용자가 닫을 때까지 계속 보임 */
 function showStudyDone(type, h, end, live, withCount, gift, id) {
@@ -3650,6 +3650,7 @@ function claimAttendance() {
   }, 'attend_' + key);
   if (ok) {
     state.justAttended = true;
+    Sound.coin(0.15);
     openModal({
       art: `<div class="attend-art">${ICON.coin}<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>`,
       title: '출석 보상!',
