@@ -156,6 +156,31 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .plant-card.limited .pc-art{background:linear-gradient(#fff0e4,#f8ddca)}
 .plant-card.limited:hover{border-color:#e0a07d}
 .plant-card.limited.selected{border-color:#d9542f;background:linear-gradient(135deg,#fde5d6,#fff4ec 75%);box-shadow:0 3px 0 #f2c8ae}
+/* 계절마다 다른 색 — 이달의 대표 · 계절 한정 배지, 계절 식물 카드 */
+.plant-card.limited.s-spring{border-color:#e6d58f;background:linear-gradient(135deg,#fffbe6,#fffdf6 72%)}
+.plant-card.limited.s-spring .pc-art,.dex-item.limited.s-spring .dex-art{background:linear-gradient(#fff6d2,#eaf2c6)}
+.plant-card.limited.s-spring:hover{border-color:#8cb84a}
+.plant-card.limited.s-spring.selected{border-color:#e0a91a;background:linear-gradient(135deg,#fff6d2,#fffbe6 75%);box-shadow:0 3px 0 #e6d58f}
+.plant-card.limited.s-spring::after,.shop-item.spring .ribbon{background:#e0a91a;box-shadow:0 1px 0 #b98712}
+.plant-card.limited.s-spring:not(.rep)::after,.shop-item.spring .ribbon.plain{background:#8cb84a;box-shadow:0 1px 0 #6c9536}
+.plant-card.limited.s-summer{border-color:#a9cdee;background:linear-gradient(135deg,#eef7ff,#fffdf6 72%)}
+.plant-card.limited.s-summer .pc-art,.dex-item.limited.s-summer .dex-art{background:linear-gradient(#e5f2ff,#cfe6f8)}
+.plant-card.limited.s-summer:hover{border-color:#58b4e0}
+.plant-card.limited.s-summer.selected{border-color:#2f7fd1;background:linear-gradient(135deg,#e5f2ff,#eef7ff 75%);box-shadow:0 3px 0 #a9cdee}
+.plant-card.limited.s-summer::after,.shop-item.summer .ribbon{background:#2f7fd1;box-shadow:0 1px 0 #21609f}
+.plant-card.limited.s-summer:not(.rep)::after,.shop-item.summer .ribbon.plain{background:#58b4e0;box-shadow:0 1px 0 #3b8fb8}
+.plant-card.limited.s-autumn{border-color:#ecbfa2;background:linear-gradient(135deg,#fff1e7,#fffdf6 72%)}
+.plant-card.limited.s-autumn .pc-art,.dex-item.limited.s-autumn .dex-art{background:linear-gradient(#fff0e4,#f8ddca)}
+.plant-card.limited.s-autumn:hover{border-color:#b9824f}
+.plant-card.limited.s-autumn.selected{border-color:#c9573c;background:linear-gradient(135deg,#fff0e4,#fff1e7 75%);box-shadow:0 3px 0 #ecbfa2}
+.plant-card.limited.s-autumn::after,.shop-item.autumn .ribbon{background:#c9573c;box-shadow:0 1px 0 #a5452c}
+.plant-card.limited.s-autumn:not(.rep)::after,.shop-item.autumn .ribbon.plain{background:#b9824f;box-shadow:0 1px 0 #94653a}
+.plant-card.limited.s-winter{border-color:#c3d2df;background:linear-gradient(135deg,#f2f6fa,#fffdf6 72%)}
+.plant-card.limited.s-winter .pc-art,.dex-item.limited.s-winter .dex-art{background:linear-gradient(#edf3f8,#d9e3ed)}
+.plant-card.limited.s-winter:hover{border-color:#9aa6b3}
+.plant-card.limited.s-winter.selected{border-color:#5d87b3;background:linear-gradient(135deg,#edf3f8,#f2f6fa 75%);box-shadow:0 3px 0 #c3d2df}
+.plant-card.limited.s-winter::after,.shop-item.winter .ribbon{background:#5d87b3;box-shadow:0 1px 0 #466b92}
+.plant-card.limited.s-winter:not(.rep)::after,.shop-item.winter .ribbon.plain{background:#9aa6b3;box-shadow:0 1px 0 #7c8794}
 .plant-card.limited::after{content:attr(data-badge);position:absolute;top:-8px;right:8px;background:#c9573c;color:#fff;font-size:10px;line-height:1.5;border-radius:999px;padding:0 7px;box-shadow:0 1px 0 #a5452c}
 .plant-card.limited:not(.rep)::after{background:#c99a62}
 .plant-card[aria-disabled="true"]{cursor:not-allowed}
@@ -167,7 +192,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .plant-card.locked .pc-name{color:var(--muted)}
 .pc-info{min-width:0;display:flex;flex-direction:column;gap:1px}
 .pc-name{font-family:var(--font-title);font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-meta{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:3px;white-space:nowrap}
+.pc-meta{font-size:11px;color:var(--ink-2);display:flex;align-items:center;gap:3px;white-space:nowrap}
 .pc-meta b{color:var(--green-dd)}
 /* 같은 시간 식물 넘기기 · 고정 */
 .slot-wrap{position:relative;display:flex;min-width:0}
@@ -189,11 +214,11 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .pc-meta svg{width:13px;height:13px}
 .pc-meta .dot-sep{color:var(--muted);margin:0 1px}
 .pc-meta .ltd{color:#b14a2f;font-weight:500}
-.pc-sc{display:inline-flex;align-items:center;gap:1px;margin-left:4px}
-.pc-sc svg{width:12px;height:12px}
-.plant-card.limited .pc-meta{gap:2px}
-.plant-card.limited .pc-meta .dot-sep{margin:0}
-.plant-card.limited .pc-sc{margin-left:3px}
+.pc-meta .mn{font-weight:700;color:var(--green-dd);width:29px;flex:none;line-height:14px}
+.pc-meta .cn{display:inline-flex;align-items:center;gap:1px;flex:none;font-variant-numeric:tabular-nums}
+.pc-meta .cn svg{width:12px;height:12px;flex:none}
+.pc-meta .cn i{font-style:normal;display:inline-block;width:2ch;line-height:14px}
+.pc-meta .cn + .cn{margin-left:4px}
 
 /* 사이드: 오늘의 정원 미리보기 */
 .mini-garden{
@@ -502,6 +527,13 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
 .fx{position:absolute;pointer-events:none;opacity:0;animation:fxfall 1.9s ease-in forwards}
 .fx-drop{width:7px;height:10px;background:#8fcbe6;border-radius:50% 50% 50% 50%/62% 62% 38% 38%}
 .fx-nutri{width:8px;height:8px;background:#9fd07f;border-radius:50%;box-shadow:0 0 6px #d4efbd}
+.star-aura{position:absolute;inset:0;pointer-events:none;z-index:2}
+.star-aura i{position:absolute;width:calc(13px * var(--k));height:calc(13px * var(--k));margin:-6px 0 0 -6px;background:#ffd34d;
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px #fff3b0);
+  opacity:0;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.star-aura i{animation:none;opacity:.75}}
+.paused-mode .star-aura{opacity:.45}
 .fx-star{width:6px;height:6px;background:#ffd95a;border-radius:50%;box-shadow:0 0 7px 2px #fff1a8,0 0 2px #fff}
 @keyframes fxfall{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(130px)}}
 
@@ -959,7 +991,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.7.4 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.8.0 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -1471,7 +1503,12 @@ const plantSeason = type => isSeasonal(type) ? SEASONS[PLANTS[type].season] : nu
 const released = type => !isSeasonal(type) || Date.now() >= seasonStartMs(PLANTS[type].year, PLANTS[type].season);
 const inSeason = type => !isSeasonal(type) || (released(type) && seasonOf().key === PLANTS[type].season);
 /** 이달의 대표 — 올해 그 계절, 그 달의 식물만 (작년 식물은 같은 계절에 다시 나와도 대표가 아님) */
-const isRep = type => isSeasonal(type) && seasonOf().id === `${PLANTS[type].year}-${PLANTS[type].season}` && kst().m === PLANTS[type].month;
+const isRep = (type, ms = Date.now()) => isSeasonal(type) && seasonOf(ms).id === `${PLANTS[type].year}-${PLANTS[type].season}` && kst(ms).m === PLANTS[type].month;
+/** 이달의 대표 보너스 — 10분: 계절 코인 2배 · 20분: 1.5배 · 30분: 맑은 물 1병 */
+const REP_BONUS = { 10: { sc: 2 }, 20: { sc: 1.5 }, 30: { water: 1 } };
+const repBonus = (type, ms = Date.now()) => (isRep(type, ms) && REP_BONUS[PLANTS[type].minutes]) || null;
+/** 받을 계절 코인 (대표 보너스 포함) */
+const scOf = (type, ms = Date.now()) => { const b = repBonus(type, ms); return Math.round((PLANTS[type].sc || 0) * (b && b.sc || 1)); };
 /** 계절 식물은 계절마다 따로 사요: 'maple@2026-autumn' */
 const ownKey = type => asSeasonal(type) ? `${type}@${seasonOf().id}` : type;
 /** 한 번 산 모종은 계속 내 것 (계절 식물도 계절이 지나면 일반 식물로 이어서 키움) */
@@ -1492,7 +1529,7 @@ const canGrow = type => usable(type) && isOwned(type);
 /** 기본 코인 · 보너스 확률 — 계절 식물을 그 계절에 시작하면 계절 보상, 그 밖에는 시간 칸 보상 */
 function rewardOf(type, ms = Date.now()) {
   const P = PLANTS[type];
-  if (asSeasonal(type, ms)) return { coins: P.coins, bonusP: P.bonusP, sc: P.sc || 0 };
+  if (asSeasonal(type, ms)) return { coins: P.coins, bonusP: P.bonusP, sc: scOf(type, ms) };
   const r = SLOT_REWARD[P.minutes] || P;
   return { coins: r.coins, bonusP: r.bonusP, sc: 0 };
 }
@@ -1531,8 +1568,8 @@ const seasonLabel = type => isSeasonal(type) ? `${PLANTS[type].year}년 ${plantS
 /** 계절 코인 — 시작한 계절의 코인으로 주고, 그 계절이 이미 끝났다면 바로 일반 코인으로 */
 function seasonReward(type, startedAt) {
   const P = PLANTS[type]; if (!P || !P.sc || !asSeasonal(type, startedAt || Date.now())) return null;
-  const s = seasonOf(startedAt || Date.now());
-  return { n: P.sc, id: s.id, key: s.key, coin: s.coin, name: s.name, past: s.id !== seasonOf().id };
+  const ms = startedAt || Date.now(), s = seasonOf(ms), b = repBonus(type, ms);
+  return { n: scOf(type, ms), mult: b && b.sc || 0, id: s.id, key: s.key, coin: s.coin, name: s.name, past: s.id !== seasonOf().id };
 }
 /** 끝난 계절의 계절 코인은 1개당 SEASON_RATE 코인으로 바꿈 (같은 잔액이면 같은 id → 여러 기기에서도 한 번만) */
 function settleSeasons() {
@@ -1549,9 +1586,12 @@ function settleSeasons() {
 }
 
 /* --- 코인 계산 --- */
-/** 남천나무 추가 보상: 맑은 물 1병 (v2.0.0부터 영양제가 맑은 물로 통합) */
-function giftFor(type, id) {
-  return PLANTS[type] && PLANTS[type].gift ? 'water' : null;
+/** 맑은 물 1병 추가 보상: 남천나무 · 30분 이달의 대표 식물 (v2.0.0부터 영양제가 맑은 물로 통합) */
+function giftFor(type, id, startedAt) {
+  if (!PLANTS[type]) return null;
+  if (PLANTS[type].gift) return 'water';
+  const b = repBonus(type, startedAt || Date.now());
+  return b && b.water ? 'water' : null;
 }
 /** 맑은 물을 줬을 때 더 받는 코인 */
 function waterBonus(type, ms) { const P = PLANTS[type]; return (WATER_RULES[P.waterRule] || WATER_RULES.default)(rewardOf(type, ms).coins); }
@@ -2247,11 +2287,8 @@ function cloverBud(x, y, s) {
 function buildClover() {
   const stem = '#6a9e52';
   let s = seed() + sprout([0, .1, .2, .3], '#9ccb7c', stem);
-  // 20~40%: 짧은 잎자루에 작은 잎 → 40~60%: 잎자루가 길어지고 큰 잎으로
-  s += D([.14, .26, .44, .52], 'M99 188 Q95 172 92 158', stem, 2);
-  s += G([.22, .34, .44, .52], [92, 158], cloverLeaf(92, 158, -6, 1.45, RB));
-  s += D([.4, .52], 'M99 188 Q91 150 84 112', stem, 2.6);
-  s += G([.48, .64], [84, 112], cloverLeaf(84, 112, -8, 2.7, RB));
+  // 15~62%: 새싹 자리에서 잎자루와 세 잎이 한 포기로 점점 길고 크게 (중간에 바뀌지 않음)
+  s += G([.15, .62], [99, 188], `<path d="M99 188 Q91 150 84 112" stroke="${stem}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` + cloverLeaf(84, 112, -8, 2.7, RB));
   // 60~80%: 꽃대와 봉오리 → 80~100%: 하얀 토끼풀 꽃
   s += D([.58, .74], 'M101 188 Q117 144 127 102', stem, 2.2);
   s += G([.72, .8, .84, .88], [127, 102], cloverBud(127, 100, 1.7));
@@ -2567,7 +2604,7 @@ function finishStudy(t) {
   const boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water), star: !!(t.boosts && t.boosts.star) };
   const h = rollHarvest(t.type, t.id, boosts, t.startedAt);
   h.min = Math.round(t.durationMs / 60000) || 0;
-  const gift = giftFor(t.type, t.id);
+  const gift = giftFor(t.type, t.id, t.startedAt);
   const rec = { id: t.id, type: t.type, startedAt: t.startedAt, completedAt: end, minutes: Math.round(t.durationMs / 60000) || PLANTS[t.type].minutes,
                 coins: h.total, base: h.base, bonus: h.bonus, luck: h.luck, boosts };
   if (gift) rec.gift = gift;
@@ -2617,7 +2654,7 @@ function showStudyDone(type, h, end, live, withCount, gift, id) {
     body: `${rare ? `<div class="rare-badge">${SPARKLE_ICON}희귀 식물 · ${rare.name}</div>` : ''}${badge}<p>${h.min || P.minutes}분 공부 완료! 오늘의 정원에 심었어요.</p>
            <div class="rewards"><div class="reward${h.luck ? ' lucky-' + h.luck : ''}">${ICON.coin}<b>+${h.total}</b>코인</div>${extras.join('')}</div>
            <ul class="harvest-lines">${lines.join('')}</ul>
-           ${gift ? '<p class="sub">남천나무 추가 보상으로 맑은 물 1병을 받았어요.</p>' : ''}
+           ${gift ? `<p class="sub">${P.gift ? `${P.name} 추가 보상` : '이달의 대표 보너스'}로 맑은 물 1병을 받았어요.</p>` : ''}${sr && sr.mult ? `<p class="sub">이달의 대표 보너스로 ${sr.coin} ${sr.mult}배!</p>` : ''}
            <p class="sub">${fmtClock(end)}에 완성${withCount ? ` · 오늘 ${daySummary(dateKey()).total}번째 식물` : ''}</p>
            ${id ? noteFields('', '', false) : ''}`,
     actions: [ { label: '정원 보러 가기', cls: 'soft', onClick: () => { state.gardenKey = null; switchView('garden'); } },
@@ -2683,7 +2720,7 @@ function timerEndedElsewhere(prev) {
   studyBubble.say(DONE_MSG[prev.type]);
   celebrate(prev.type);
   document.title = `${josa(PLANTS[prev.type].name, '이', '가')} 다 자랐어요! · 나의 공부 정원`;
-  showStudyDone(prev.type, h, end, live, false, giftFor(prev.type, prev.id), prev.id);
+  showStudyDone(prev.type, h, end, live, false, giftFor(prev.type, prev.id, prev.startedAt), prev.id);
 }
 
 /** 공부 중 맑은 물 · 별빛 가루 주기 — 식물마다 하나씩 한 번 (둘 다 줄 수 있음) */
@@ -2792,10 +2829,10 @@ function renderPlantCards() {
   $('#plantList').innerHTML = types.map(type => {
     const P = PLANTS[type], owned = isOwned(type), S = asSeasonal(type) ? plantSeason(type) : null;
     const rw = rewardOf(type);
-    let meta = `<b>${P.minutes}분</b><span class="dot-sep">·</span>${ICON.coin}${rw.coins}${S && rw.sc ? `<span class="pc-sc" title="${S.coin} ${rw.sc}개">${seasonIcon(P.season)}${rw.sc}</span>` : ''}`;
+    let meta = `<span class="mn">${P.minutes}분</span><span class="cn" title="코인 ${rw.coins}">${ICON.coin}<i>${rw.coins}</i></span>${S && rw.sc ? `<span class="cn" title="${S.coin} ${rw.sc}개">${seasonIcon(P.season)}<i>${rw.sc}</i></span>` : ''}`;
     if (!owned) meta = `${ICON.lock}<span>상점 ${P.price}코인</span>`;
     const badge = S ? (isRep(type) ? '이달의 대표' : `${S.name} 한정`) : '';
-    const cls = ['plant-card', S ? 'limited' : '', isRep(type) ? 'rep' : '', type === sel ? 'selected' : '', !owned ? 'locked' : ''].join(' ').trim();
+    const cls = ['plant-card', S ? 'limited s-' + P.season : '', isRep(type) ? 'rep' : '', type === sel ? 'selected' : '', !owned ? 'locked' : ''].join(' ').trim();
     const card = `<button class="${cls}" type="button" data-type="${type}" data-badge="${badge}" aria-pressed="${type === sel}" aria-disabled="${!!growing || !canGrow(type)}"
         title="${P.name} · ${P.minutes}분${!owned ? ' · 상점에서 살 수 있어요' : ''}">
         <span class="pc-art">${staticSVG(type, true)}</span>
@@ -2876,9 +2913,21 @@ function stageIndex(p) { return p >= 1 ? 5 : Math.min(4, Math.floor(p * 5)); }
 function stageText(type, idx) { const own = STAGE_TEXT[type]; return own.length === 6 ? own[idx] : (idx < 3 ? STAGE_TEXT.common[idx] : own[idx - 3]); }
 
 /** 매 틱마다 공부 타이머 · 진행률 · 식물 성장 갱신 */
+const STAR_AURA = [[28, 30, 0, 1], [70, 24, .7, .8], [38, 52, 1.3, .7], [64, 46, .35, 1.1], [24, 62, 1.7, .8], [76, 60, 1, .9], [50, 18, 2, .75], [46, 66, .55, .65]];
+/** 별빛 가루를 뿌린 식물 주변에서 다 자랄 때까지 반짝임 */
+function starAura(on) {
+  const host = $('#plantStage'); if (!host) return;
+  let a = host.querySelector('.star-aura');
+  if (!on) { if (a) a.remove(); return; }
+  if (a) return;
+  a = document.createElement('div'); a.className = 'star-aura'; a.setAttribute('aria-hidden', 'true');
+  a.innerHTML = STAR_AURA.map(([x, y, d, k]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s;--k:${k}"></i>`).join('');
+  host.appendChild(a);
+}
 function updateStage() {
   const mode = studyMode(), type = studyType(), P = PLANTS[type];
   const t = isStudy(state.timer) ? state.timer : null;
+  starAura(!!(t && t.boosts && t.boosts.star));
   const dur = P.minutes * 60000;
   let p = 0, remaining = dur, elapsed = 0;
   if (t) { elapsed = elapsedOf(t); p = clamp01(elapsed / t.durationMs); remaining = t.durationMs - elapsed; }
@@ -3211,7 +3260,7 @@ function seedCard(type) {
     <div class="si-no">No.${P.no} · ${S ? `${S.name} 모종` : past ? seasonLabel(type) : '모종'}</div>
     <div class="si-name">${P.name}</div><div class="si-latin">${P.latin}</div>
     <p class="si-desc">${P.desc}</p>
-    <div class="si-meta"><span class="chip">${ICON.clock}${P.minutes}분</span><span class="chip">기본 ${ICON.coin}${rewardOf(type).coins} + 보너스</span>${S ? `<span class="chip season">${seasonIcon(P.season)}${S.coin} ${P.sc}개</span>` : ''}${P.gift ? '<span class="chip gift">추가 보상 · 맑은 물 1병</span>' : ''}</div>
+    <div class="si-meta"><span class="chip">${ICON.clock}${P.minutes}분</span><span class="chip">기본 ${ICON.coin}${rewardOf(type).coins} + 보너스</span>${S ? `<span class="chip season">${seasonIcon(P.season)}${S.coin} ${scOf(type)}개</span>` : ''}${repBonus(type) ? `<span class="chip gift">대표 보너스 · ${repBonus(type).sc ? `${S.coin} ${repBonus(type).sc}배` : '맑은 물 1병'}</span>` : ''}${P.gift ? '<span class="chip gift">추가 보상 · 맑은 물 1병</span>' : ''}</div>
     <div class="si-foot">${foot}</div></article>`;
 }
 function waterCard() {
@@ -3389,7 +3438,7 @@ function renderDex() {
   $('#dexGrid').innerHTML = pageOf('plants', list).map(t => {
     const i = ORDER.indexOf(t);
     const P = PLANTS[t], e = d[t], on = e.count > 0, rv = !!e.rare && dexRareView.has(t);
-    return `<div class="dex-item${on ? '' : ' unknown'}${isSeasonal(t) ? ' limited' : ''}${rv ? ' show-rare' : ''}" role="button" tabindex="0" data-dex="${t}"
+    return `<div class="dex-item${on ? '' : ' unknown'}${isSeasonal(t) ? ' limited s-' + PLANTS[t].season : ''}${rv ? ' show-rare' : ''}" role="button" tabindex="0" data-dex="${t}"
         aria-label="${P.name}${on ? `, ${e.count}번 키움` : ', 아직 못 만남'}${e.rare ? ', 희귀 발견' : ''}">
       <span class="dex-no">No.${pad(i + 1)}</span>
       <span class="dex-art"><span class="dex-v base">${staticSVG(t, true)}</span>${e.rare ? `<span class="dex-v rare">${staticSVG(t, true, true)}</span>` : ''}</span>
