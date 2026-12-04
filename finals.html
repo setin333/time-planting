@@ -20,7 +20,8 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);word-break:keep-all;font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
+.cat,.fishy,.sfish,.tab,.chip,.rd{touch-action:manipulation}
 .wrap{max-width:1160px;margin:0 auto;padding:20px 16px 64px}
 .wrap{max-width:760px}
 .top{margin-bottom:12px}
@@ -942,6 +943,17 @@ function openTargets() {
 /* =========================================================
    6. 이벤트
    ========================================================= */
+/* 연속 두 번 눌림 방지: 같은 버튼을 0.35초 안에 다시 누르면 무시 */
+const TAP_GAP = 350;
+let lastTap = { key: '', at: 0 };
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, .cat, .fishy, .sfish');
+  if (!el) return;
+  const key = (el.id || el.className.toString().split(' ')[0]) + '|' + JSON.stringify(el.dataset);
+  const now = performance.now();
+  if (key === lastTap.key && now - lastTap.at < TAP_GAP) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  lastTap = { key, at: now };
+}, true);
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('.cat')) { catClick(t.closest('.cat')); return; }
