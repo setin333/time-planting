@@ -946,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.6.2 · 2026.12.04</span>
+          <span class="app-version">나의 공부 정원 v2.6.3 · 2026.12.04</span>
         </p>
       </aside>
 
@@ -2404,6 +2404,23 @@ const Sound = {
       });
     });
   },
+  /** 상점에서 코인 쓸 때: 딸깍 뒤에 두 음이 같이 울리는 금전등록기 소리 (찰캉) */
+  buy() {
+    if (!state.settings.sound) return;
+    const ctx = this.ensure(); if (!ctx) return;
+    const t0 = ctx.currentTime + 0.02;
+    // [시작, 파형, 주파수, 크기, 올라가는 시간, 끝]
+    [[0, 'square', 2400, 0.05, 0.001, 0.035], [0.09, 'sine', 1568, 0.12, 0.004, 0.55], [0.09, 'sine', 2093, 0.11, 0.004, 0.6],
+     [0.09, 'sine', 3077, 0.04, 0.002, 0.22], [0.09, 'sine', 5777, 0.02, 0.002, 0.12]].forEach(([st, wave, f, vol, att, len]) => {
+      const t = t0 + st, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = wave; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + att);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + len + 0.05);
+    });
+  },
   cancel() { this.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); this.nodes = []; this.scheduledFor = null; },
   scheduleForTimer(t) {
     this.cancel();
@@ -3209,6 +3226,7 @@ function doExchange(amt) {
   let done = 0;
   updateWallet(w => { const have = w.season[cur.id] || 0, n = Math.min(amt, have); if (n > 0) { w.season[cur.id] = have - n; if (!w.season[cur.id]) delete w.season[cur.id]; w.coins += n * SEASON_RATE; done = n; } });
   state.exAmt = 0;
+  if (done) Sound.coin();   // 환전은 코인을 받는 쪽이라 보상 소리
   toast(done ? `${cur.coin} ${done}개를 ${done * SEASON_RATE}코인으로 바꿨어요.` : `바꿀 ${cur.coin}이 없어요.`);
   refreshAll();
 }
@@ -3228,6 +3246,7 @@ function buySeed(type) {
           updateWallet(w => { if (!w.owned[key] && w.coins >= P.price) { w.coins -= P.price; w.owned[key] = true; ok = true; } }, 'seed_' + key);
           refreshAll();
           if (!ok) { closeModal(); toast('코인이 부족해요.'); return; }
+          Sound.buy();
           openModal({ art: staticSVG(type, true), title: `${P.name} 모종을 샀어요!`,
             body: `<p>이제 ${josa(P.name, '을', '를')} 키울 수 있어요.</p><p class="sub">식물 고르기 카드에 추가됐어요.</p>`,
             actions: [ { label: '닫기', cls: 'soft' }, { label: '지금 키우러 가기', autofocus: true, onClick: () => goGrow(type) } ] });
@@ -3238,6 +3257,7 @@ function buyItem(key) {
   const price = ITEMS.water.price;
   let ok = false;
   updateWallet(w => { if (w.coins >= price) { w.coins -= price; w.water++; ok = true; } });
+  if (ok) Sound.buy();
   toast(ok ? `맑은 물을 샀어요. (보유 ${state.wallet.water}병)` : '코인이 부족해요.');
   refreshAll();
 }
