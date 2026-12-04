@@ -491,10 +491,12 @@ button{font-family:inherit;color:inherit}
 .item-btn.dim{opacity:.5}
 .item-btn.used{background:var(--green-ll);border-color:var(--green);color:var(--green-dd)}
 .item-btn.water.used{background:#eef7fc;border-color:#8fcbe6;color:#3f7fa3}
+.item-btn.star.used{background:#f2f0fb;border-color:#b3abe6;color:#5a4fb0}
 .item-btn:focus-visible{outline:3px solid #b9d7a9;outline-offset:2px}
 .fx{position:absolute;pointer-events:none;opacity:0;animation:fxfall 1.9s ease-in forwards}
 .fx-drop{width:7px;height:10px;background:#8fcbe6;border-radius:50% 50% 50% 50%/62% 62% 38% 38%}
 .fx-nutri{width:8px;height:8px;background:#9fd07f;border-radius:50%;box-shadow:0 0 6px #d4efbd}
+.fx-star{width:6px;height:6px;background:#ffd95a;border-radius:50%;box-shadow:0 0 7px 2px #fff1a8,0 0 2px #fff}
 @keyframes fxfall{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(130px)}}
 
 /* 휴식 화면 */
@@ -552,6 +554,11 @@ button{font-family:inherit;color:inherit}
 .si-art svg{height:164px;width:auto;margin-bottom:-4px}
 .si-art.icon{align-items:center;background:linear-gradient(#f6fbef,#e9f3df)}
 .si-art.icon.water{background:linear-gradient(#f3fafd,#e0f1f9)}
+.si-art.icon.star{background:linear-gradient(#f5f3fd,#e5e0f7)}
+.btn.purple:not(:disabled){background:#8a7fd6;box-shadow:0 4px 0 #6359b4}
+.btn.purple:hover:not(:disabled){background:#7c71cc}
+.btn.small.purple:not(:disabled){box-shadow:0 3px 0 #6359b4}
+.price.season .ico{width:20px;height:20px}
 .si-art.icon.exchange{background:linear-gradient(#fff4e6,#fbe6d2);gap:6px}
 .shop-item.winter .si-art.icon.exchange{background:linear-gradient(#f2f7fd,#e0edf9)}
 .si-art.icon.exchange svg{width:58px;height:58px}
@@ -946,7 +953,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.6.3 · 2026.12.04</span>
+          <span class="app-version">나의 공부 정원 v2.7.0 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -1147,7 +1154,8 @@ ORDER.forEach((t, i) => { PLANTS[t].no = String(i + 1).padStart(2, '0'); });
 /* 아이템 — 맑은 물 (v2.0.0에서 영양제와 통합). 상점 구매 · 15분 휴식 · 남천나무에서 얻어요.
    공부 중인 식물에게 한 번 주면, 다 자랐을 때 기본 코인의 +30% (최소 +5)를 확정으로 더 받아요. */
 const ITEMS = {
-  water: { name:'맑은 물', price:15, rate:0.3, min:5, unit:'병' }
+  water: { name:'맑은 물', price:15, rate:0.3, min:5, unit:'병' },
+  star:  { name:'별빛 가루', season:10, mult:2, unit:'병' }   // 계절 코인으로만 사요 · 희귀 확률 2배
 };
 /* 맑은 물 효과 규칙 — 식물마다 waterRule로 바꿀 수 있어요 (예: 나중에 선인장은 오히려 줄어드는 규칙) */
 const WATER_RULES = {
@@ -1274,6 +1282,7 @@ const ICON = {
   sun: '<svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#f6c83f" stroke="#e0a524" stroke-width="1.2"/><g stroke="#e8b42e" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg>',
   coin: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="#f2c94c" stroke="#d6a21c" stroke-width="1.4"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff1b8" stroke-width="1.1"/><path d="M12 16.6V11M12 11.2c0-1.9-1.4-2.9-3-2.9 0 1.7 1.3 2.9 3 2.9zM12 12.6c0-1.7 1.4-2.6 3-2.6 0 1.6-1.3 2.6-3 2.6z" fill="#b8860b" stroke="#b8860b" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   nutrient: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="1.8" width="6" height="3.2" rx="1" fill="#a07a56"/><path d="M9.5 5h5v3.2l3.2 3.6v8.2a2 2 0 0 1-2 2H8.3a2 2 0 0 1-2-2v-8.2L9.5 8.2z" fill="#f1f8ea" stroke="#6f9f68" stroke-width="1.3"/><path d="M7.4 13.2h9.2v6.6a1.1 1.1 0 0 1-1.1 1.1h-7a1.1 1.1 0 0 1-1.1-1.1z" fill="#8fc274"/><path d="M12 19.2v-4M12 16.4c0-1.3-1-1.9-2.1-1.9 0 1.1.9 1.9 2.1 1.9zM12 17.2c0-1.1.9-1.7 1.9-1.7 0 1-.8 1.7-1.9 1.7z" stroke="#fff" stroke-width=".9" fill="#fff"/></svg>',
+  star: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="1.8" width="6" height="3.2" rx="1" fill="#a07a56"/><path d="M9.5 5h5v3.2l3.2 3.6v8.2a2 2 0 0 1-2 2H8.3a2 2 0 0 1-2-2v-8.2L9.5 8.2z" fill="#f3f1fb" stroke="#7d72c4" stroke-width="1.3"/><path d="M7.4 12.4h9.2v7.4a1.1 1.1 0 0 1-1.1 1.1h-7a1.1 1.1 0 0 1-1.1-1.1z" fill="#5f58b8"/><path d="M12 13.6l.8 1.7 1.8.2-1.35 1.25.35 1.8L12 17.65l-1.6.9.35-1.8-1.35-1.25 1.8-.2z" fill="#ffd95a"/><circle cx="9.2" cy="19.4" r=".65" fill="#ffe9a3"/><circle cx="15" cy="19" r=".55" fill="#ffe9a3"/><circle cx="14.8" cy="13.7" r=".45" fill="#fff"/><circle cx="9" cy="14.4" r=".4" fill="#fff"/></svg>',
   water: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6C9 6.9 5.7 10.5 5.7 14.6a6.3 6.3 0 0 0 12.6 0C18.3 10.5 15 6.9 12 2.6z" fill="#a6d8f0" stroke="#5aa9d2" stroke-width="1.3"/><path d="M8.9 14.6a3.1 3.1 0 0 0 2.5 3.1" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
   lock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#9c8a68" stroke-width="2.2" fill="none"/><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#bfae8c"/></svg>',
   clock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#5a8656" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg>',
@@ -1393,7 +1402,7 @@ function validTimer(t) {
 function normalizeTimer(t) {
   const n = { ...t, kind: t.kind === 'rest' ? 'rest' : 'study' };
   // 예전 타이머에 준 영양제는 맑은 물을 준 것으로 봄 (둘 다 줬다면 완료할 때 맑은 물 1병을 돌려줌)
-  if (n.kind === 'study') n.boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water) };
+  if (n.kind === 'study') n.boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water), star: !!(t.boosts && t.boosts.star) };
   return n;
 }
 const saveRecords = () => Store.write(LS_KEYS.records, state.records);
@@ -1406,6 +1415,7 @@ function normalizeWallet(w) {
   const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? Math.floor(v) : 0;
   return {
     coins: num(w.coins), nutrients: 0, water: num(w.water) + num(w.nutrients),   // v2: 영양제 1개 = 맑은 물 1개로 합산
+    star: num(w.star),   // 별빛 가루
     owned: (w.owned && typeof w.owned === 'object') ? w.owned : {},
     rewardedRest: Array.isArray(w.rewardedRest) ? w.rewardedRest : [],
     restLog: (w.restLog && typeof w.restLog === 'object') ? w.restLog : {},
@@ -1558,7 +1568,7 @@ function rollHarvest(type, id, boosts, startedAt) {
   const watered = !!(boosts && (boosts.water || boosts.nutrient));
   const water = watered ? waterBonus(type, startedAt) : 0;
   const refund = !!(boosts && boosts.water && boosts.nutrient);   // 예전 버전에서 영양제와 물을 둘 다 준 경우
-  const rare = !!RARE[type] && seededRandom(id + ':rare')() < RARE_P;   // 코인 운과는 따로 정함
+  const rare = !!RARE[type] && seededRandom(id + ':rare')() < RARE_P * (boosts && boosts.star ? ITEMS.star.mult : 1);   // 코인 운과는 따로 정함 · 별빛 가루면 2배
   return { base, luck, bonus, water, refund, rare, total: base + bonus + water };
 }
 function coinsFor(type, boosts, id) { return rollHarvest(type, id || '', boosts).total; }
@@ -2453,7 +2463,7 @@ function startStudy() {
   if (!canGrow(type)) { toast(isOwned(type) ? '지금은 키울 수 없는 식물이에요.' : '상점에서 모종을 먼저 사 주세요.'); return; }
   const now = Date.now();
   const t = { id: 'ss_' + uid(), kind: 'study', type, durationMs: PLANTS[type].minutes * 60000, startedAt: now,
-              status: 'running', anchor: now, accumulated: 0, boosts: { nutrient: false, water: false } };
+              status: 'running', anchor: now, accumulated: 0, boosts: { nutrient: false, water: false, star: false } };
   Sound.ensure(); saveTimer(t); Sound.scheduleForTimer(t);
   state.done = null;
   buildStage(type, 0);
@@ -2506,7 +2516,7 @@ function askStop() {
     return;
   }
   const b = t.boosts || {};
-  const used = (b.nutrient || b.water) ? '맑은 물' : '';
+  const used = [(b.nutrient || b.water) && '맑은 물', b.star && '별빛 가루'].filter(Boolean).join('과 ');
   openModal({
     art: plantSVG(t.type, { pot: true, p }),
     title: '공부를 중단할까요?',
@@ -2516,7 +2526,7 @@ function askStop() {
       { label: '중단하기', cls: 'danger', onClick: () => {
           if (!state.timer || state.timer.id !== t.id) return;
           const bb = state.timer.boosts || {};
-          if (bb.nutrient || bb.water) updateWallet(w => { w.water += (bb.nutrient ? 1 : 0) + (bb.water ? 1 : 0); }, 'refund_' + t.id);
+          if (bb.nutrient || bb.water || bb.star) updateWallet(w => { w.water += (bb.nutrient ? 1 : 0) + (bb.water ? 1 : 0); w.star += bb.star ? 1 : 0; }, 'refund_' + t.id);
           saveTimer(null); Sound.cancel(); studyBubble.stop();
           buildStage(state.settings.selected, 0);
           studyBubble.say('괜찮아. 다음에 다시 키워 보자.');
@@ -2548,7 +2558,7 @@ function finishChime(t, end) {
 function finishStudy(t) {
   if (!claimTimer(t)) return;
   const end = t.status === 'running' ? timerEnd(t) : Date.now();
-  const boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water) };
+  const boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water), star: !!(t.boosts && t.boosts.star) };
   const h = rollHarvest(t.type, t.id, boosts, t.startedAt);
   h.min = Math.round(t.durationMs / 60000) || 0;
   const gift = giftFor(t.type, t.id);
@@ -2670,11 +2680,23 @@ function timerEndedElsewhere(prev) {
   showStudyDone(prev.type, h, end, live, false, giftFor(prev.type, prev.id), prev.id);
 }
 
-/** 공부 중 맑은 물 주기 — 식물마다 한 번 */
+/** 공부 중 맑은 물 · 별빛 가루 주기 — 식물마다 하나씩 한 번 (둘 다 줄 수 있음) */
 function useItem(key) {
-  key = 'water';
   const t = state.timer;
   if (!isStudy(t)) { toast(isRest(t) ? '휴식 중에는 줄 수 없어요. 공부할 때 주세요.' : '공부를 시작한 뒤에 줄 수 있어요.'); return; }
+  if (key === 'star') {
+    if (t.boosts && t.boosts.star) { toast('이번 식물에는 이미 별빛 가루를 뿌렸어요.'); return; }
+    if (!RARE[t.type]) { toast('이 식물은 희귀한 모습이 없어요.'); return; }
+    let ok = false;
+    updateWallet(w => { if (w.star > 0) { w.star--; ok = true; } }, `use_star_${t.id}`);
+    if (!ok) { toast(`별빛 가루가 없어요. 상점에서 계절 코인 ${ITEMS.star.season}개로 살 수 있어요.`); refreshAll(); return; }
+    saveTimer({ ...t, boosts: { ...(t.boosts || {}), star: true } });
+    itemEffect('star');
+    studyBubble.say('반짝반짝… 뭔가 특별하게 자랄 것 같아!');
+    toast(`별빛 가루를 뿌렸어요. 희귀하게 필 확률 ${Math.round(RARE_P * 100)}% → ${Math.round(RARE_P * ITEMS.star.mult * 100)}%`);
+    refreshAll(); return;
+  }
+  key = 'water';
   if (t.boosts && (t.boosts.water || t.boosts.nutrient)) { toast('이번 식물에는 이미 맑은 물을 줬어요.'); return; }
   let ok = false;
   updateWallet(w => { if (w.water > 0) { w.water--; ok = true; } }, `use_water_${t.id}`);
@@ -2831,13 +2853,16 @@ let itemsSig = '';
 function renderItems() {
   const t = state.timer, w = state.wallet, type = studyType(), active = isStudy(t);
   const b = active ? (t.boosts || {}) : {};
-  const used = !!(b.water || b.nutrient);
-  const sig = [active, used, w.water, type].join();
+  const used = !!(b.water || b.nutrient), sUsed = !!b.star, hasRare = !!RARE[type];
+  const sig = [active, used, w.water, sUsed, w.star, type].join();
   if (sig === itemsSig) return;
   itemsSig = sig;
   const bonus = waterBonus(type, active ? t.startedAt : Date.now()), dim = !used && (!active || !w.water);
+  const pct = Math.round(RARE_P * ITEMS.star.mult * 100), sDim = !sUsed && (!active || !w.star || !hasRare);
   $('#itemsRow').innerHTML = `<button class="item-btn water${used ? ' used' : ''}${dim ? ' dim' : ''}" type="button" data-item="water" aria-pressed="${used}">
-      ${ICON.water}<span>${used ? '맑은 물 줬어요' : '맑은 물 주기'}<small>${used ? `다 자라면 +${bonus}코인` : `+${bonus}코인 · ${w.water}병 보유`}</small></span></button>`;
+      ${ICON.water}<span>${used ? '맑은 물 줬어요' : '맑은 물 주기'}<small>${used ? `다 자라면 +${bonus}코인` : `+${bonus}코인 · ${w.water}병 보유`}</small></span></button>` +
+    (w.star || sUsed ? `<button class="item-btn star${sUsed ? ' used' : ''}${sDim ? ' dim' : ''}" type="button" data-item="star" aria-pressed="${sUsed}">
+      ${ICON.star}<span>${sUsed ? '별빛 가루 뿌렸어요' : '별빛 가루 뿌리기'}<small>${sUsed ? `희귀 확률 ${pct}%` : `희귀 확률 2배 · ${w.star}병 보유`}</small></span></button>` : '');
 }
 
 function stageIndex(p) { return p >= 1 ? 5 : Math.min(4, Math.floor(p * 5)); }
@@ -3056,7 +3081,7 @@ function renderGarden() {
 }
 function boostIcons(r) {
   const b = r.boosts || {};
-  return (r.rare ? `<span class="luck-dot rare" title="희귀 식물">희귀</span>` : '') + (b.nutrient ? `<span class="boost" title="영양제(맑은 물로 통합)">${ICON.nutrient}</span>` : '') + (b.water ? `<span class="boost" title="맑은 물">${ICON.water}</span>` : '') +
+  return (r.rare ? `<span class="luck-dot rare" title="희귀 식물">희귀</span>` : '') + (b.nutrient ? `<span class="boost" title="영양제(맑은 물로 통합)">${ICON.nutrient}</span>` : '') + (b.water ? `<span class="boost" title="맑은 물">${ICON.water}</span>` : '') + (b.star ? `<span class="boost" title="별빛 가루">${ICON.star}</span>` : '') +
     (r.luck === 'jackpot' ? '<span class="luck-dot jackpot" title="대박">대박</span>' : r.luck === 'bonus' ? '<span class="luck-dot" title="보너스">보너스</span>' : '');
 }
 
@@ -3086,7 +3111,7 @@ function saveNoteFromModal(id, tries = 0) {
 function showTip(btn) {
   const r = findRecord(btn.dataset.key, btn.dataset.id); if (!r || !PLANTS[r.type]) return;
   const tip = $('#tooltip'), b = r.boosts || {};
-  const items = [b.nutrient && '영양제', b.water && '맑은 물'].filter(Boolean).join(' · ');
+  const items = [b.nutrient && '영양제', b.water && '맑은 물', b.star && '별빛 가루'].filter(Boolean).join(' · ');
   const species = rareName(r.type, r.rare);
   tip.innerHTML = `<b>${r.name ? escapeHTML(r.name) : species}</b>
     ${r.name ? `<div><span>식물</span><span>${species}</span></div>` : ''}
@@ -3149,7 +3174,8 @@ function renderShop() {
   const w = state.wallet, cur = seasonOf();
   $('#shopWallet').innerHTML = `<span>${ICON.coin}<b>${w.coins.toLocaleString('ko-KR')}</b>코인</span>
     <span>${seasonIcon(cur.key)}${cur.coin} <b>${w.season[cur.id] || 0}</b></span>
-    <span>${ICON.water}맑은 물 <b>${w.water}</b></span>`;
+    <span>${ICON.water}맑은 물 <b>${w.water}</b></span>
+    <span>${ICON.star}별빛 가루 <b>${w.star}</b></span>`;
   const seasonal = ORDER.filter(t => isSeasonal(t) && inSeason(t)).sort((a, b) => isRep(b) - isRep(a));
   const banner = $('#shopBanner'), rep = seasonal.find(isRep);
   banner.className = 'shop-banner ' + cur.key + (seasonal.length ? '' : ' off');
@@ -3162,7 +3188,7 @@ function renderShop() {
   $('#shopSeasonTitle').hidden = $('#shopSeason').hidden = !seasonal.length;
   $('#shopSeason').innerHTML = seasonal.map(seedCard).join('');
   $('#shopSeeds').innerHTML = ORDER.filter(t => !PLANTS[t].base && (!isSeasonal(t) || (seasonPassed(t) && !asSeasonal(t)))).map(seedCard).join('');
-  $('#shopItems').innerHTML = waterCard() + exchangeCard();
+  $('#shopItems').innerHTML = waterCard() + starCard() + exchangeCard();
 }
 function seedCard(type) {
   const P = PLANTS[type], w = state.wallet, owned = isOwned(type), S = asSeasonal(type) ? plantSeason(type) : null, past = isSeasonal(type) && !S;
@@ -3192,6 +3218,17 @@ function waterCard() {
       <span style="display:flex;gap:6px"><button class="btn small blue" type="button" data-go="rest">휴식하기</button>
       <button class="btn small" type="button" data-buy-item="water" ${lack ? 'disabled' : ''}>${lack ? `${it.price - w.coins}코인 부족` : '구매하기'}</button></span></div></article>`;
 }
+/** 별빛 가루 — 이번 계절 코인으로만 삼 */
+function starCard() {
+  const w = state.wallet, it = ITEMS.star, cur = seasonOf(), have = w.season[cur.id] || 0, lack = have < it.season;
+  return `<article class="shop-item item" id="shop-star">
+    <div class="si-art icon star">${ICON.star}</div>
+    <div class="si-no">아이템 · 계절 코인 전용</div><div class="si-name">별빛 가루</div><div class="si-latin">${josa(cur.coin, '으로', '로')} 사요</div>
+    <p class="si-desc">공부 중인 식물에게 뿌리면 희귀하게 필 확률이 2배가 돼요 (${Math.round(RARE_P * 100)}% → ${Math.round(RARE_P * it.mult * 100)}%). 맑은 물과 함께 쓸 수 있어요.</p>
+    <div class="si-meta"><span class="chip">보유 ${w.star}병</span><span class="chip">${seasonIcon(cur.key)}${cur.coin} ${have}개 보유</span></div>
+    <div class="si-foot"><span class="price season">${seasonIcon(cur.key)}${it.season}</span>
+      <button class="btn small purple" type="button" data-buy-item="star" ${lack ? 'disabled' : ''}>${lack ? `${cur.coin} ${it.season - have}개 부족` : '구매하기'}</button></div></article>`;
+}
 /** 환전소 — 이번 계절 코인 → 일반 코인 (반대로는 바꿀 수 없음) */
 function exchangeCard() {
   const cur = seasonOf(), have = state.wallet.season[cur.id] || 0;
@@ -3219,7 +3256,7 @@ function exchangeStep(op) {
   else if (op === 'all') amt = have;
   else if (op === 'go') { doExchange(amt); return; }
   state.exAmt = amt;
-  $('#shopItems').innerHTML = waterCard() + exchangeCard();
+  $('#shopItems').innerHTML = waterCard() + starCard() + exchangeCard();
 }
 function doExchange(amt) {
   const cur = seasonOf();
@@ -3254,6 +3291,14 @@ function buySeed(type) {
   });
 }
 function buyItem(key) {
+  if (key === 'star') {
+    const cur = seasonOf(), price = ITEMS.star.season;
+    let ok = false;
+    updateWallet(w => { const have = w.season[cur.id] || 0; if (have >= price) { w.season[cur.id] = have - price; if (!w.season[cur.id]) delete w.season[cur.id]; w.star++; ok = true; } });
+    if (ok) Sound.buy();
+    toast(ok ? `별빛 가루를 샀어요. (보유 ${state.wallet.star}병)` : `${josa(cur.coin, '이', '가')} 부족해요.`);
+    refreshAll(); return;
+  }
   const price = ITEMS.water.price;
   let ok = false;
   updateWallet(w => { if (w.coins >= price) { w.coins -= price; w.water++; ok = true; } });
@@ -3650,7 +3695,7 @@ function itemEffect(key) {
   const host = $('#plantStage');
   for (let i = 0; i < 9; i++) {
     const s = document.createElement('span');
-    s.className = 'fx ' + (key === 'water' ? 'fx-drop' : 'fx-nutri');
+    s.className = 'fx ' + (key === 'water' ? 'fx-drop' : key === 'star' ? 'fx-star' : 'fx-nutri');
     s.style.left = (40 + Math.random() * 20) + '%';
     s.style.top = (10 + Math.random() * 14) + '%';
     s.style.animationDelay = (Math.random() * .7) + 's';
@@ -3987,18 +4032,19 @@ const Cloud = {
 
 /** 지갑 변화량 (이전 → 이후) */
 function walletDiff(a, b) {
-  const e = { coins: b.coins - a.coins, nutrients: b.nutrients - a.nutrients, water: b.water - a.water,
+  const e = { coins: b.coins - a.coins, nutrients: b.nutrients - a.nutrients, water: b.water - a.water, star: (b.star || 0) - (a.star || 0),
               owned: Object.keys(b.owned).filter(k => b.owned[k] && !a.owned[k]), rest: {}, sc: {} };
   for (const k in b.restLog) { const d = (b.restLog[k] || 0) - (a.restLog[k] || 0); if (d) e.rest[k] = d; }
   for (const k of new Set([...Object.keys(a.season || {}), ...Object.keys(b.season || {})])) { const d = ((b.season || {})[k] || 0) - ((a.season || {})[k] || 0); if (d) e.sc[k] = d; }
   return e;
 }
-function emptyDiff(e) { return !e.coins && !e.nutrients && !e.water && !e.owned.length && !Object.keys(e.rest).length && !Object.keys(e.sc || {}).length; }
+function emptyDiff(e) { return !e.coins && !e.nutrients && !e.water && !e.star && !e.owned.length && !Object.keys(e.rest).length && !Object.keys(e.sc || {}).length; }
 /** 장부 → 지갑 */
 function walletFromLedger(entries) {
-  const w = { coins: 0, nutrients: 0, water: 0, owned: {}, rewardedRest: [], restLog: {}, attended: [], season: {}, ach: [] };
+  const w = { coins: 0, nutrients: 0, water: 0, star: 0, owned: {}, rewardedRest: [], restLog: {}, attended: [], season: {}, ach: [] };
   entries.forEach(e => {
     w.coins += Number(e.coins) || 0; w.water += (Number(e.water) || 0) + (Number(e.nutrients) || 0);   // 예전 영양제 기록도 맑은 물로 합산
+    w.star += Number(e.star) || 0;
     (Array.isArray(e.owned) ? e.owned : []).forEach(t => { w.owned[t] = true; });
     const r = e.rest && typeof e.rest === 'object' ? e.rest : {};
     for (const k in r) w.restLog[k] = (w.restLog[k] || 0) + (Number(r[k]) || 0);
@@ -4038,7 +4084,7 @@ function cloudApplyLedger(entries) {
 /** 다른 기기에서 시작 · 일시정지 · 중단 · 완료한 타이머를 이 기기에 반영 */
 function cloudApplyTimer(rt) {
   const nt = validTimer(rt) ? normalizeTimer(rt) : null, lt = state.timer;
-  const sig = t => t ? [t.id, t.status, t.anchor, t.accumulated, t.boosts && t.boosts.nutrient, t.boosts && t.boosts.water].join('|') : '';
+  const sig = t => t ? [t.id, t.status, t.anchor, t.accumulated, t.boosts && t.boosts.nutrient, t.boosts && t.boosts.water, t.boosts && t.boosts.star].join('|') : '';
   if (sig(nt) === sig(lt)) return;
   if (nt) Store.write(LS_KEYS.timer, nt); else Store.remove(LS_KEYS.timer);
   state.timer = nt;
@@ -4129,14 +4175,15 @@ function guestSummary() {
   const w = state.wallet, plants = Object.values(state.records).reduce((n, l) => n + (l || []).length, 0);
   const owned = ORDER.filter(t => !PLANTS[t].base && Object.keys(w.owned).some(k => w.owned[k] && (k === t || k.startsWith(t + '@')))).map(t => PLANTS[t].name);
   const seasonN = Object.values(w.season || {}).reduce((a, b) => a + b, 0);
-  return { plants, coins: w.coins, nutrients: w.nutrients, water: w.water, owned, timer: !!state.timer, seasonN,
-           any: plants > 0 || w.coins > 0 || w.nutrients > 0 || w.water > 0 || owned.length > 0 || seasonN > 0 || !!state.timer };
+  return { plants, coins: w.coins, nutrients: w.nutrients, water: w.water, star: w.star, owned, timer: !!state.timer, seasonN,
+           any: plants > 0 || w.coins > 0 || w.nutrients > 0 || w.water > 0 || w.star > 0 || owned.length > 0 || seasonN > 0 || !!state.timer };
 }
 function askImport(sum) {
   return new Promise(resolve => {
     const items = [`식물 <b>${sum.plants}</b>개`, `코인 <b>${sum.coins.toLocaleString('ko-KR')}</b>`];
     if (sum.nutrients) items.push(`영양제 <b>${sum.nutrients}</b>개`);
     if (sum.water) items.push(`맑은 물 <b>${sum.water}</b>병`);
+    if (sum.star) items.push(`별빛 가루 <b>${sum.star}</b>병`);
     if (sum.seasonN) items.push(`계절 코인 <b>${sum.seasonN}</b>개`);
     if (sum.owned.length) items.push(`모종 <b>${sum.owned.join(', ')}</b>`);
     function done(move) {
@@ -4270,9 +4317,9 @@ function start(app, A, F) {
       b.commit().catch(fail);
     }
     const w = L.wallet || {};
-    const e = { coins: w.coins || 0, nutrients: w.nutrients || 0, water: w.water || 0,
+    const e = { coins: w.coins || 0, nutrients: w.nutrients || 0, water: w.water || 0, star: w.star || 0,
                 owned: Object.keys(w.owned || {}).filter(k => w.owned[k]), rest: w.restLog || {}, attended: w.attended || [], sc: w.season || {}, ach: w.ach || [] };
-    if (e.coins || e.nutrients || e.water || e.owned.length || Object.keys(e.rest).length || e.attended.length || Object.keys(e.sc).length || e.ach.length) api.ledger(`import_${DEVICE}_${Date.now().toString(36)}`, e);
+    if (e.coins || e.nutrients || e.water || e.star || e.owned.length || Object.keys(e.rest).length || e.attended.length || Object.keys(e.sc).length || e.ach.length) api.ledger(`import_${DEVICE}_${Date.now().toString(36)}`, e);
     pendingTimer = L.timer || null;
     if (recs.length || e.coins) SG.toast(`이 기기의 기록(식물 ${recs.length}개 · 코인 ${e.coins})을 계정으로 옮겼어요.`);
   }
