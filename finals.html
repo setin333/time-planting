@@ -50,6 +50,11 @@ small{font-size:12.5px}
 .stat.hl{background:var(--accent-l);border-color:#c9ddbb}
 .stat.hl b{color:#436a44}
 .total-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:14px}
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13px;color:var(--ink-2);margin:-6px 0 14px}
+.order>b{font-weight:500;color:var(--muted);margin-right:2px}
+.order>span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.order>span.done{color:var(--muted);text-decoration:line-through}
+.order i{font-style:normal;color:var(--line-d)}
 .dawn{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 
 /* 진행률 바 */
@@ -271,7 +276,7 @@ small{font-size:12.5px}
   <section class="card" id="subjCard">
         <h2>과목별 진행률<span class="sp"></span><button class="btn ghost sm" id="editTargets" type="button">목표 수정</button></h2>
         <div id="subjList"></div>
-        <p class="calc-note">하루 평균 = 남은 기본 목표 ÷ 시험 전날까지 공부할 수 있는 날(12/3 제외, 오늘 포함). 회색 세로선이 기본 목표(80%), 노란 부분은 추가 성취예요.</p>
+        <p class="calc-note">오늘 권장 = 시험 일정을 모두 지키면서 매일 같은 양이 되도록 나눈 시간이에요. 시험이 가까운 과목부터 배정돼요. 회색 세로선이 기본 목표(80%), 노란 부분은 추가 성취예요.</p>
       </section>
   </div>
   <div class="pane" data-pane="input">
@@ -468,11 +473,39 @@ function subjStats(s, today) {
   const days = ended || examToday ? 0 : availDays(today, addDays(s.exam, -1));
   const remain = Math.max(0, baseM - total);
   const remainStart = Math.max(0, baseM - (total - todayM));      // 오늘 시작할 때 남아 있던 양
-  const todayOk = days > 0 && !OFF_DAYS.has(today);
-  const daily = days > 0 ? remainStart / days : 0;
-  const rec = todayOk && remainStart > 0 ? ceil5(daily) : 0;      // 오늘 권장
-  const todayLeft = Math.max(0, rec - todayM);
-  return { t, baseM, maxM, total, todayM, ended, examToday, days, remain, daily, rec, todayLeft, dd: diffDays(today, s.exam) };
+  return { t, baseM, maxM, total, todayM, ended, examToday, days, remain, remainStart, share: 0, shareLeft: 0, dd: diffDays(today, s.exam) };
+}
+/* 오늘 권장: 모든 시험 마감을 지키면서 '매일 같은 양'이 되는 가장 작은 하루 공부량.
+   = 시험일마다 (그 날까지 시험 보는 과목들의 남은 시간 합 ÷ 그 전날까지 공부 가능한 날) 중 가장 큰 값.
+   그 시간을 시험이 가까운 과목부터 배정 (같은 날 시험이면 남은 시간 비율로). */
+function plan(today) {
+  const st = Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, today)]));
+  const act = SUBJECTS.filter(s => st[s.id].days > 0 && st[s.id].remainStart > 0);
+  let L = 0;
+  if (!OFF_DAYS.has(today) && act.length) {
+    for (const d of [...new Set(act.map(s => s.exam))].sort()) {
+      const cum = act.filter(s => s.exam <= d).reduce((a, s) => a + st[s.id].remainStart, 0);
+      const n = availDays(today, addDays(d, -1));
+      if (n > 0) L = Math.max(L, cum / n);
+    }
+    L = ceil5(L);
+  }
+  let left = L;
+  const groups = {};
+  act.forEach(s => (groups[s.exam] = groups[s.exam] || []).push(s));
+  for (const d of Object.keys(groups).sort()) {
+    if (left <= 0) break;
+    const g = groups[d], need = g.reduce((a, s) => a + st[s.id].remainStart, 0), give = Math.min(left, need);
+    let used = 0;
+    g.forEach((s, i) => {
+      const x = st[s.id];
+      const v = i === g.length - 1 ? give - used : Math.min(ceil5(give * x.remainStart / need), x.remainStart, give - used);
+      x.share = v; used += v;
+    });
+    left -= give;
+  }
+  SUBJECTS.forEach(s => { const x = st[s.id]; x.shareLeft = Math.max(0, x.share - x.todayM); });
+  return { st, L };
 }
 
 /* =========================================================
@@ -703,16 +736,17 @@ window.celebrateGoal = celebrateGoal;
 
 function render() {
   const today = todayKey();
-  const stats = Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, today)]));
-  renderTop(today, stats);
-  renderSubjects(stats);
+  const P = plan(today);
+  renderTop(today, P);
+  renderSubjects(P.st);
   renderWeek(today);
   renderInput(today);
   renderTasks(today);
   renderLogs();
 }
 
-function renderTop(today, st) {
+function renderTop(today, P) {
+  const st = P.st;
   const wk = weekOf(today);
   const next = SUBJECTS.filter(s => s.exam >= today).sort((a, b) => a.exam.localeCompare(b.exam))[0];
   let nextTxt = '';
@@ -721,8 +755,11 @@ function renderTop(today, st) {
   else nextTxt = ' · 모든 시험 끝! 수고했어요';
   $('#subline').textContent = `${fmtDateLong(today)} · ${wk.n}주차${nextTxt}`;
 
-  let base = 0, max = 0, total = 0, rec = 0, todayM = 0, left = 0, remain = 0;
-  for (const s of SUBJECTS) { const x = st[s.id]; base += x.baseM; max += x.maxM; total += x.total; rec += x.rec; todayM += x.todayM; left += x.todayLeft; remain += x.remain; }
+  let base = 0, max = 0, total = 0, todayM = 0, remain = 0;
+  for (const s of SUBJECTS) { const x = st[s.id]; base += x.baseM; max += x.maxM; total += x.total; todayM += x.todayM; remain += x.remain; }
+  const rec = P.L, left = Math.max(0, rec - todayM);
+  const order = SUBJECTS.filter(s => st[s.id].share > 0).sort((a, b) => a.exam.localeCompare(b.exam))
+    .map(s => `<span class="${st[s.id].shareLeft ? '' : 'done'}" style="--c:${s.color}"><span class="dot"></span>${s.name} ${fmt(st[s.id].share)}${st[s.id].shareLeft ? '' : ' ✓'}</span>`).join('<i>→</i>');
   const off = OFF_DAYS.has(today);
   const leftCell = off ? `<div class="stat"><span>오늘</span><b>쉬는 날</b></div>`
     : rec > 0 && left === 0 ? `<div class="stat hl"><span>오늘 몫</span><b>채웠어요 ✓</b></div>`
@@ -737,6 +774,7 @@ function renderTop(today, st) {
       ${leftCell}
       <div class="stat"><span>남은 기본 목표</span><b>${remain ? fmt(remain) : '달성 ✓'}</b></div>
     </div>
+    ${order ? `<div class="order"><b>오늘 순서</b>${order}</div>` : ''}
     <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 목표 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
     ${race(total, base, max)}
     ${isDawn() ? `<p class="dawn">지금은 새벽 5시 전이라 ${fmtDate(today)} 기록으로 들어가요.</p>` : ''}`;
@@ -765,9 +803,10 @@ function renderSubjects(st) {
     } else if (x.examToday) {
       left = `<span>남은 ${fmt(x.remain)}</span>`; right = `<span class="tl">시험 잘 보고 와요</span>`;
     } else {
-      left = `<span>남은 ${fmt(x.remain)} · 하루 평균 ${fmt(ceil5(x.daily))} (${x.days}일)</span>`;
+      left = `<span>남은 ${fmt(x.remain)} · 시험까지 공부 ${x.days}일</span>`;
       right = OFF_DAYS.has(todayKey()) ? `<span class="muted">오늘은 쉬는 날</span>`
-        : x.todayLeft > 0 ? `<span class="tl">오늘 ${fmt(x.todayLeft)} 남음</span>` : `<span class="ok">오늘 몫 완료 ✓</span>`;
+        : x.share > 0 ? (x.shareLeft > 0 ? `<span class="tl">오늘 ${fmt(x.shareLeft)} 남음</span>` : `<span class="ok">오늘 몫 완료 ✓</span>`)
+        : `<span class="muted">오늘은 다른 과목 먼저</span>`;
     }
     return `<div class="subj" style="--c:${s.color}">
       <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span>${chip}<small class="muted">${fmtDate(s.exam)}</small>${amt}</div>
@@ -977,7 +1016,7 @@ $('#editTargets').onclick = openTargets;
 $('#accountBtn').onclick = openAccount;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); if (editing) { editing = null; renderLogs(); } } });
 let lastDay = null;
-function tick() { const d = todayKey(); if (d !== lastDay) { lastDay = d; render(); } else renderTop(d, Object.fromEntries(SUBJECTS.map(s => [s.id, subjStats(s, d)]))); }
+function tick() { const d = todayKey(); if (d !== lastDay) { lastDay = d; render(); } else renderTop(d, plan(d)); }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
