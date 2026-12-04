@@ -946,7 +946,7 @@ button{font-family:inherit;color:inherit}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.6.0 · 2026.12.02</span>
+          <span class="app-version">나의 공부 정원 v2.6.1 · 2026.12.04</span>
         </p>
       </aside>
 
@@ -2386,6 +2386,24 @@ const Sound = {
       });
     });
   },
+  /** 업적 보상 받을 때: 부드러운 종소리 세 음 (포롱) */
+  coin() {
+    if (!state.settings.sound) return;
+    const ctx = this.ensure(); if (!ctx) return;
+    const t0 = ctx.currentTime + 0.02;
+    [1318.5, 1568, 2093].forEach((f, i) => {
+      const t = t0 + i * 0.06;
+      [['sine', 1, 0.16, 0.7 - i * 0.05], ['triangle', 2, 0.02, 0.4]].forEach(([wave, mul, vol, len]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = wave; o.frequency.value = f * mul;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        o.connect(g).connect(ctx.destination);
+        o.start(t); o.stop(t + len + 0.05);
+      });
+    });
+  },
   cancel() { this.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); this.nodes = []; this.scheduledFor = null; },
   scheduleForTimer(t) {
     this.cancel();
@@ -3445,7 +3463,7 @@ function claimAch(key) {
 }
 function claimAchUI(keys, from) {
   const sum = keys.reduce((n, k) => n + claimAch(k), 0);
-  if (sum) { toast(`업적 보상 +${sum}코인을 받았어요.`); coinBurst(from); }
+  if (sum) { toast(`업적 보상 +${sum}코인을 받았어요.`); coinBurst(from); Sound.coin(); }
   refreshAll();
 }
 /** 새로 달성한 업적 알림 (기기마다 본 것을 기억) */
