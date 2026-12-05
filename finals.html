@@ -343,11 +343,11 @@ const SUBJECTS = [
   { id: 'cn', name: '미디어중국어',         exam: '2026-12-18', color: '#d9577f' },
 ];
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
-const DEFAULT_TARGETS = { rm: { base: 13, max: 16 }, ap: { base: 14, max: 18 }, ai: { base: 10, max: 12 }, ld: { base: 6, max: 7 }, cn: { base: 14, max: 18 } };
+const DEFAULT_TARGETS = { rm: { base: 13, max: 16 }, ap: { base: 14, max: 18 }, ai: { base: 10, max: 12 }, ld: { base: 5, max: 6 }, cn: { base: 14, max: 18 } };
 /* 추천 시간표 (참고용) */
 const WEEKS = [
   { n: 1, start: '2026-12-02', end: '2026-12-08', days: 6, plan: { rm: 13, ap: 5, ai: 3, ld: 1 } },
-  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 9, ai: 7, ld: 5, cn: 8 } },
+  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 9, ai: 7, ld: 4, cn: 8 } },
   { n: 3, start: '2026-12-16', end: '2026-12-18', days: 2, plan: { cn: 6 } },
 ];
 const OFF_DAYS = new Set(['2026-12-03']);   // 공부 불가능한 날
@@ -405,7 +405,7 @@ let pickedDate = null;   // null = 오늘
 let editing = null;
 let editMode = false;   // 공부 기록 탭: 수정하기 눌렀을 때만 입력칸 · 고치기      // 수정 중인 기록 id
 
-const META_V = 5, READ_MAX = 5, READ_REQ = 2;
+const META_V = 6, READ_MAX = 5, READ_REQ = 2;
 const readCount = r => { let c = 0; for (let n = 1; n <= READ_MAX; n++) if (r[n]) c = n; return c; };
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
@@ -418,6 +418,9 @@ function normMeta(m) {
   }
   let tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
   const v = Number(m.v) || 1;
+  if (v < 6) {   // v6: 리더십 최대 6시간 · 기본 5시간 (전체 최대 70시간)
+    targets.ld = { ...DEFAULT_TARGETS.ld };
+  }
   if (v < 5) {   // v5: 목표 시간 조정 (합계 기본 57시간)
     for (const sb of SUBJECTS) targets[sb.id] = { ...DEFAULT_TARGETS[sb.id] };
   }
