@@ -1054,7 +1054,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.9.1 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.9.2 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -1406,10 +1406,12 @@ function kst(ms = Date.now()) {
   const d = new Date(ms + KST_OFFSET);
   return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), min: d.getUTCMinutes() };
 }
-function dateKey(ms = Date.now()) { const k = kst(ms); return `${k.y}-${pad(k.m)}-${pad(k.d)}`; }
+/** 공부 하루는 새벽 5시에 바뀜 — 새벽 0~5시에 한 공부는 전날로 셈 (출석 · 오늘의 정원도 같은 기준) */
+const DAY_START_H = 5;
+function dateKey(ms = Date.now()) { const k = kst(ms - DAY_START_H * 3600000); return `${k.y}-${pad(k.m)}-${pad(k.d)}`; }
 function keyParts(k) { const [y, m, d] = k.split('-').map(Number); return { y, m, d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; }
 function parseKey(k) { const p = keyParts(k); return new Date(Date.UTC(p.y, p.m - 1, p.d) - KST_OFFSET); }
-function shiftKey(k, days) { return dateKey(parseKey(k).getTime() + days * 86400000 + 3600000); }
+function shiftKey(k, days) { return dateKey(parseKey(k).getTime() + days * 86400000 + 12 * 3600000); }
 function fmtDateLong(k) { const p = keyParts(k); return `${p.y}년 ${p.m}월 ${p.d}일 ${WEEK[p.dow]}요일`; }
 function fmtDateShort(k) { const p = keyParts(k); return `${p.m}/${p.d} (${WEEK[p.dow]})`; }
 function fmtClock(ms) { const k = kst(ms); return `${k.h < 12 ? '오전' : '오후'} ${k.h % 12 || 12}:${pad(k.min)}`; }
