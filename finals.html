@@ -343,12 +343,12 @@ const SUBJECTS = [
   { id: 'cn', name: '미디어중국어',         exam: '2026-12-18', color: '#d9577f' },
 ];
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
-const DEFAULT_TARGETS = { rm: { base: 16, max: 20 }, ap: { base: 16, max: 20 }, ai: { base: 10, max: 12 }, ld: { base: 6, max: 8 }, cn: { base: 16, max: 20 } };
+const DEFAULT_TARGETS = { rm: { base: 13, max: 16 }, ap: { base: 14, max: 18 }, ai: { base: 10, max: 12 }, ld: { base: 6, max: 7 }, cn: { base: 14, max: 18 } };
 /* 추천 시간표 (참고용) */
 const WEEKS = [
-  { n: 1, start: '2026-12-02', end: '2026-12-08', days: 6, plan: { rm: 16, ap: 6, ai: 3, ld: 1 } },
-  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 10, ai: 7, ld: 5, cn: 9 } },
-  { n: 3, start: '2026-12-16', end: '2026-12-18', days: 2, plan: { cn: 7 } },
+  { n: 1, start: '2026-12-02', end: '2026-12-08', days: 6, plan: { rm: 13, ap: 5, ai: 3, ld: 1 } },
+  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 9, ai: 7, ld: 5, cn: 8 } },
+  { n: 3, start: '2026-12-16', end: '2026-12-18', days: 2, plan: { cn: 6 } },
 ];
 const OFF_DAYS = new Set(['2026-12-03']);   // 공부 불가능한 날
 const DEFAULT_TASKS = [
@@ -405,7 +405,7 @@ let pickedDate = null;   // null = 오늘
 let editing = null;
 let editMode = false;   // 공부 기록 탭: 수정하기 눌렀을 때만 입력칸 · 고치기      // 수정 중인 기록 id
 
-const META_V = 4, READ_MAX = 5, READ_REQ = 2;
+const META_V = 5, READ_MAX = 5, READ_REQ = 2;
 const readCount = r => { let c = 0; for (let n = 1; n <= READ_MAX; n++) if (r[n]) c = n; return c; };
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
@@ -418,6 +418,9 @@ function normMeta(m) {
   }
   let tasks = Array.isArray(m.tasks) ? m.tasks.filter(t => t && t.id && t.due && t.text) : DEFAULT_TASKS.map(t => ({ ...t, done: false }));
   const v = Number(m.v) || 1;
+  if (v < 5) {   // v5: 목표 시간 조정 (합계 기본 57시간)
+    for (const sb of SUBJECTS) targets[sb.id] = { ...DEFAULT_TARGETS[sb.id] };
+  }
   if (v < 4) {   // v4: 12/5~6에 요일 표시
     tasks = tasks.map(t => t.id === 't5' && t.label === '12/5~6' ? { ...t, label: '12/5 (토) ~ 12/6 (일)' } : t);
   }
@@ -837,7 +840,7 @@ function renderWeek(today) {
       ${bar(a, p || a, p || a, s.color)}<span class="v">${fmt(a)} / ${p ? fmt(p) : '-'}</span></div>`;
   }).join('');
   $('#weekBody').innerHTML = rows + `<div class="wk-sum"><span>${isCur ? '이번 주' : w.n + '주차'} 공부 <b>${fmt(act.total)}</b></span><span class="muted">추천 ${planTotal}시간 · 일평균 ${fmt(planTotal * 60 / w.days)}</span></div>
-    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 과목별 하루 평균에만 조용히 반영돼요.</p>
+    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 오늘 권장에만 조용히 반영돼요.</p>
     <div style="text-align:right;margin-top:8px"><button class="btn ghost sm" id="openPlan" type="button">3주 한눈에 보기</button></div>`;
   $('#openPlan').onclick = openPlan;
 }
