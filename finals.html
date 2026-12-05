@@ -134,6 +134,56 @@ small{font-size:12.5px}
 .btn:disabled{opacity:.35;cursor:default}
 .wk-sum{display:flex;justify-content:space-between;border-top:1px dashed var(--line-d);margin-top:6px;padding-top:8px;font-size:14px}
 .wk-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+/* 오늘의 추천 공부 */
+.stat small{display:block;font-size:12px;margin-top:-2px}
+.today-plan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:-4px 0 16px}
+.tp-h{display:flex;align-items:center;gap:8px;margin-bottom:2px;font-size:14px}
+.tp-h .muted{font-size:12.5px}
+.tp-h .sp,.pday-h .sp,.pform-acts .sp{flex:1}
+.tp-row,.prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f1e9d8;font-size:14px}
+.tp-row .dot,.prow .dot{align-self:flex-start;margin-top:6px}
+.tp-main{flex:1;min-width:0}
+.tp-goal{display:block;color:var(--ink-2);font-size:12.5px}
+.tp-prog{min-width:100px;flex:none;text-align:right;font-size:12.5px;color:var(--ink-2)}
+.tp-prog span{white-space:nowrap}
+.tp-day{font-size:12.5px;color:var(--muted);margin:-2px 0 6px}
+.tp-prog .bar{height:6px;margin-top:4px}
+.tp-row.done .tp-prog span{color:#436a44;font-weight:500}
+.tp-miss{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px dashed var(--line-d);padding-top:9px;margin-top:2px;font-size:13px;color:var(--ink-2)}
+.tp-miss span{flex:1;min-width:150px}
+.tp-note{font-size:12.5px;color:var(--muted);margin:-6px 0 12px}
+@media (max-width:480px){.tp-prog{min-width:88px;font-size:12px}}
+/* 공부 계획 탭 */
+.seg{display:inline-flex;background:#f3ecdd;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:5px 16px;font-size:13.5px;color:var(--ink-2)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pday{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin-top:10px}
+.pday.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
+.pday.past{opacity:.6}
+.pday-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.pday-h .pt{font-size:13px;font-weight:700}
+.pday-h .pt small{font-weight:400;color:var(--muted)}
+.pday-h .pt small.act{color:#436a44}
+.dd.exam{background:var(--c);color:#fff}
+.pnote{font-size:12.5px;color:var(--muted);margin:2px 0 2px}
+.prow.none{color:var(--muted);font-size:13px}
+.prow.editable{cursor:pointer;border-radius:8px}
+.prow.editable:hover{background:#faf5ea}
+.prow .pen{color:var(--muted);font-size:13px}
+.pact{font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.pact.ok{color:#436a44;font-weight:500}
+.padd{margin-top:6px}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;background:#faf5ea;border-radius:12px;padding:10px;margin:6px 0;font-size:13px;color:var(--ink-2)}
+.pform label{display:flex;flex-direction:column;gap:3px}
+.pform label.wide{grid-column:1 / -1}
+.pform input,.pform select{width:100%;box-sizing:border-box;border:1px solid var(--line-d);border-radius:9px;padding:6px 8px;background:#fff;font-size:14px;color:var(--ink);min-width:0}
+.pform-acts{grid-column:1 / -1;display:flex;gap:6px;align-items:center}
+.psum{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:13.5px}
+.plan small.act{color:#436a44}
+.pw-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:7px 0;border-top:1px solid #f1e9d8;font-size:14px}
+.pw-row .v{grid-column:2 / 4;grid-row:2;font-size:13px}
+.pw-row .pact{grid-column:3;grid-row:1;text-align:right}
+.pw-row .nm{font-weight:500}
 
 
 /* 버튼 */
@@ -272,14 +322,14 @@ small{font-size:12.5px}
     <button type="button" class="tab on" data-tab="subj" role="tab"><span class="lf">과목별 진행률</span><span class="ls">진행률</span></button>
     <button type="button" class="tab" data-tab="input" role="tab"><span class="lf">공부시간 기록</span><span class="ls">공부 기록</span></button>
     <button type="button" class="tab" data-tab="task" role="tab"><span class="lf">과제 체크리스트</span><span class="ls">과제</span></button>
-    <button type="button" class="tab" data-tab="week" role="tab"><span class="lf">주차별 추천</span><span class="ls">주차 추천</span></button>
+    <button type="button" class="tab" data-tab="plan" role="tab"><span class="lf">공부 계획</span><span class="ls">계획</span></button>
   </nav>
 
   <div class="pane on" data-pane="subj">
   <section class="card" id="subjCard">
         <h2>과목별 진행률<span class="sp"></span><button class="btn ghost sm" id="editTargets" type="button">목표 수정</button></h2>
         <div id="subjList"></div>
-        <p class="calc-note">오늘 권장 = 시험 일정을 모두 지키면서 매일 같은 양이 되도록 나눈 시간이에요. 시험이 가까운 과목부터 배정돼요. 회색 세로선이 기본 목표(80%), 노란 부분은 추가 성취예요.</p>
+        <p class="calc-note">오늘 권장은 공부 계획 기준이에요. 계획이 없는 날은 시험 일정에 맞춰 자동으로 나눠요. 회색 세로선이 기본 목표(80%), 노란 부분은 추가 성취예요.</p>
       </section>
   </div>
   <div class="pane" data-pane="input">
@@ -323,11 +373,12 @@ small{font-size:12.5px}
         <p class="wk-note">과제 시간은 공부시간에 넣지 않아요. 중국어 쪽지시험 준비만 미디어중국어로 기록해요.</p>
       </section>
   </div>
-  <div class="pane" data-pane="week">
-  <section class="card" id="weekCard">
-        <div class="wk-nav"><button class="btn sm" id="wPrev" type="button" aria-label="이전 주">◀</button><h2 id="weekTitle">이번 주 추천</h2><button class="btn sm" id="wNext" type="button" aria-label="다음 주">▶</button></div>
-        <div id="weekBody"></div>
-      </section>
+  <div class="pane" data-pane="plan">
+  <section class="card" id="planCard">
+    <h2>공부 계획<span class="sp"></span><button class="btn sm" id="planEditBtn" type="button">수정하기</button></h2>
+    <div class="seg" role="tablist"><button type="button" class="on" data-pview="day">날짜별</button><button type="button" data-pview="week">주차별</button></div>
+    <div id="planBody"></div>
+  </section>
   </div>
 </div>
 
@@ -344,11 +395,35 @@ const SUBJECTS = [
 ];
 const SUB = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
 const DEFAULT_TARGETS = { rm: { base: 13, max: 16 }, ap: { base: 14, max: 18 }, ai: { base: 10, max: 12 }, ld: { base: 5, max: 6 }, cn: { base: 14, max: 18 } };
-/* 추천 시간표 (참고용) */
-const WEEKS = [
-  { n: 1, start: '2026-12-02', end: '2026-12-08', days: 6, plan: { rm: 13, ap: 5, ai: 3, ld: 1 } },
-  { n: 2, start: '2026-12-09', end: '2026-12-15', days: 7, plan: { ap: 9, ai: 7, ld: 4, cn: 8 } },
-  { n: 3, start: '2026-12-16', end: '2026-12-18', days: 2, plan: { cn: 6 } },
+/* 공부 계획 (기본 / 최대, 분) — 리더십은 목표 5시간 · 최대 6시간에 맞춰 1시간씩 줄임 */
+const H = h => Math.round(h * 60);
+const DEFAULT_PLAN = [
+  ['2026-12-05', 'rm', 2, 3, '9, 13장 1회독'], ['2026-12-05', 'ld', 1.5, 2, '시험 범위 및 공부 방법 파악'],
+  ['2026-12-06', 'rm', 2.5, 3, '14, 15, 18장 공부 및 1회독 완료'], ['2026-12-06', 'ai', 3, 3.5, '1회독 및 내용 파악'],
+  ['2026-12-07', 'rm', 1.5, 2, '2회독 완료'],
+  ['2026-12-08', 'rm', 2, 2.5, '전 범위 퀴즈 반복 및 오답 복습'],
+  ['2026-12-09', 'rm', 1, 1.5, '시험 직전 최종 복습'], ['2026-12-09', 'ap', 2, 2, '1회독 시작'], ['2026-12-09', 'ld', 1.5, 2, '본격적인 공부 및 정리'],
+  ['2026-12-10', 'ap', 3, 4, '1회독 및 정리'], ['2026-12-10', 'cn', 2.5, 3, '쪽지시험 준비'],
+  ['2026-12-11', 'ap', 2, 3, '1회독 및 정리'], ['2026-12-11', 'ai', 3.5, 4.5, '내용 정리 및 암기'],
+  ['2026-12-12', 'ap', 3, 4, '1회독 완료'], ['2026-12-12', 'cn', 1, 1, '기말고사 준비'],
+  ['2026-12-13', 'ap', 4, 5, '2회독, 암기, 퀴즈 반복'],
+  ['2026-12-14', 'ai', 3.5, 4, '최종 복습'], ['2026-12-14', 'ld', 2, 2, '최종 복습'],
+  ['2026-12-15', 'cn', 1, 2, '기말고사 공부'],
+  ['2026-12-16', 'cn', 5.5, 7, '전 범위 공부 및 암기'],
+  ['2026-12-17', 'cn', 4, 5, '복습, 듣기, 문제 풀이'],
+].map(([date, sub, b, m, goal], i) => ({ id: 'p' + (i + 1), date, sub, base: H(b), max: H(m), goal }));
+const PLAN_START = '2026-12-05', PLAN_END = '2026-12-18';
+const DAY_NOTES = {
+  '2026-12-05': '주말 · 디지털리터러시 보고서 80% 완성', '2026-12-06': '주말 · 디지털리터러시 보고서 80% 완성',
+  '2026-12-07': '오후 12시~6시 수업', '2026-12-08': '⭐ 공강 · 연구방법론만 공부',
+  '2026-12-10': '⭐ 공강 · 중국어 쪽지시험 준비', '2026-12-11': '수업 · 미디어중국어 쪽지시험',
+  '2026-12-12': '주말', '2026-12-13': '주말 · 이상심리학만 공부',
+  '2026-12-15': '디지털리터러시 보고서 마감', '2026-12-16': '⭐ 공강', '2026-12-17': '⭐ 공강', '2026-12-18': '자유 복습',
+};
+const PERIODS = [
+  { label: '12/5~6', start: '2026-12-05', end: '2026-12-06' },
+  { label: '12/7~13', start: '2026-12-07', end: '2026-12-13' },
+  { label: '12/14~18', start: '2026-12-14', end: '2026-12-18' },
 ];
 const OFF_DAYS = new Set(['2026-12-03']);   // 공부 불가능한 날
 const DEFAULT_TASKS = [
@@ -387,7 +462,6 @@ function diffDays(a, b) { return Math.round((kd(b) - kd(a)) / DAY); }
 function fmtDate(k) { const d = new Date(kd(k)); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAY[d.getUTCDay()]})`; }
 function fmtDateLong(k) { const d = new Date(kd(k)); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WEEKDAY[d.getUTCDay()]})`; }
 function availDays(from, to) { let n = 0; for (let k = from; k <= to; k = addDays(k, 1)) if (!OFF_DAYS.has(k)) n++; return n; }
-function weekOf(k) { return k <= WEEKS[0].end ? WEEKS[0] : k <= WEEKS[1].end ? WEEKS[1] : WEEKS[2]; }
 
 function fmt(m) { m = Math.round(m); if (m <= 0) return '0분'; const h = Math.floor(m / 60), r = m % 60; return !h ? `${r}분` : r ? `${h}시간 ${r}분` : `${h}시간`; }
 const ceil5 = m => Math.ceil(m / 5) * 5;
@@ -405,7 +479,7 @@ let pickedDate = null;   // null = 오늘
 let editing = null;
 let editMode = false;   // 공부 기록 탭: 수정하기 눌렀을 때만 입력칸 · 고치기      // 수정 중인 기록 id
 
-const META_V = 6, READ_MAX = 5, READ_REQ = 2;
+const META_V = 7, READ_MAX = 5, READ_REQ = 2;
 const readCount = r => { let c = 0; for (let n = 1; n <= READ_MAX; n++) if (r[n]) c = n; return c; };
 function normMeta(m) {
   m = m && typeof m === 'object' ? m : {};
@@ -435,7 +509,11 @@ function normMeta(m) {
   }
   const reads = {};
   for (const sb of SUBJECTS) { const r = (m.reads || {})[sb.id] || {}; reads[sb.id] = {}; for (let n = 1; n <= READ_MAX; n++) reads[sb.id][n] = typeof r[n] === 'string' ? r[n] : null; }
-  const out = { targets, tasks, reads, updatedAt: Number(m.updatedAt) || 0, v: META_V };
+  const plan = Array.isArray(m.plan)
+    ? m.plan.filter(x => x && x.id && SUB[x.sub] && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.base > 0)
+        .map(x => ({ id: String(x.id), date: x.date, sub: x.sub, base: Math.round(x.base), max: Math.max(Math.round(x.max) || 0, Math.round(x.base)), goal: String(x.goal || '') }))
+    : DEFAULT_PLAN.map(x => ({ ...x }));
+  const out = { targets, tasks, reads, plan, updatedAt: Number(m.updatedAt) || 0, v: META_V };
   if (v < META_V && Array.isArray(m.tasks)) Object.defineProperty(out, 'migrated', { value: true });
   return out;
 }
@@ -513,8 +591,29 @@ function plan(today) {
     });
     left -= give;
   }
+  // 오늘 공부 계획이 있으면 그걸 기준으로 (없으면 위의 자동 계산)
+  const items = planOn(today);
+  let Lmax = L, fromPlan = false;
+  if (items.length) {
+    fromPlan = true; L = 0; Lmax = 0;
+    SUBJECTS.forEach(s => { st[s.id].share = 0; st[s.id].shareMax = 0; });
+    for (const it of items) { st[it.sub].share += it.base; st[it.sub].shareMax += it.max; L += it.base; Lmax += it.max; }
+  }
   SUBJECTS.forEach(s => { const x = st[s.id]; x.shareLeft = Math.max(0, x.share - x.todayM); });
-  return { st, L };
+  const planLeft = fromPlan ? SUBJECTS.reduce((a, s) => a + st[s.id].shareLeft, 0) : null;
+  return { st, L, Lmax, fromPlan, items, left: planLeft };
+}
+const subOrder = Object.fromEntries(SUBJECTS.map((s, i) => [s.id, i]));
+function planOn(d) { return S.meta.plan.filter(x => x.date === d).sort((a, b) => subOrder[a.sub] - subOrder[b.sub]); }
+function studied(d, sub) { const l = S.logs[`${d}_${sub}`]; return l ? l.min : 0; }
+function studiedRange(a, b) {
+  const by = {}; let total = 0;
+  for (const l of Object.values(S.logs)) if (l.date >= a && l.date <= b) { by[l.sub] = (by[l.sub] || 0) + l.min; total += l.min; }
+  return { by, total };
+}
+/** 어제 계획 중 기본 시간을 못 채운 것 */
+function missedFrom(d) {
+  return planOn(d).map(it => ({ it, short: Math.max(0, it.base - studied(d, it.sub)) })).filter(x => x.short > 0);
 }
 
 /* =========================================================
@@ -747,27 +846,38 @@ function render() {
   const today = todayKey();
   const P = plan(today);
   renderTop(today, P);
-  renderSubjects(P.st);
-  renderWeek(today);
+  renderSubjects(P.st, P.fromPlan);
+  renderPlan(today);
   renderInput(today);
   renderTasks(today);
   renderLogs();
 }
 
+function todayPlanCard(today, P) {
+  const rows = P.items.map(it => {
+    const s = SUB[it.sub], a = studied(today, it.sub), done = a >= it.base;
+    return `<div class="tp-row${done ? ' done' : ''}" style="--c:${s.color}"><span class="dot"></span>
+      <div class="tp-main"><div><b>${s.name}</b> ${fmt(it.base)}${it.max > it.base ? `<small class="muted"> (여유되면 ${fmt(it.max)})</small>` : ''}</div>${it.goal ? `<small class="tp-goal">${esc(it.goal)}</small>` : ''}</div>
+      <div class="tp-prog"><span>${done ? '✓ ' : ''}${fmt(a)} / ${fmt(it.base)}</span>${bar(a, it.base, Math.max(it.max, it.base), s.color)}</div></div>`;
+  }).join('');
+  const y = addDays(today, -1), miss = y >= PLAN_START && S.ui.missDismiss !== y ? missedFrom(y) : [];
+  const missRow = miss.length ? `<div class="tp-miss"><span>어제 덜 한 계획: ${miss.map(m => `${SUB[m.it.sub].name} ${fmt(m.short)}`).join(', ')}</span>
+    <button type="button" class="btn sm" data-movemiss="${y}">오늘로 옮기기</button><button type="button" class="btn sm ghost" data-dismissmiss="${y}" aria-label="닫기">괜찮아요</button></div>` : '';
+  return `<div class="today-plan"><div class="tp-h"><b>오늘의 추천 공부</b><span class="sp"></span><button type="button" class="btn ghost sm" data-goplan>전체 계획 →</button></div>${DAY_NOTES[today] ? `<div class="tp-day">${esc(DAY_NOTES[today])}</div>` : ''}${rows}${missRow}</div>`;
+}
 function renderTop(today, P) {
   const st = P.st;
-  const wk = weekOf(today);
   const next = SUBJECTS.filter(s => s.exam >= today).sort((a, b) => a.exam.localeCompare(b.exam))[0];
   let nextTxt = '';
   if (next) { const d = diffDays(today, next.exam), same = SUBJECTS.filter(s => s.exam === next.exam).map(s => s.name).join(', ');
     nextTxt = d === 0 ? ` · 오늘 시험: ${same}` : ` · 다음 시험 ${same} D-${d}`; }
   else nextTxt = ' · 모든 시험 끝! 수고했어요';
-  $('#subline').textContent = `${fmtDateLong(today)} · ${wk.n}주차${nextTxt}`;
+  $('#subline').textContent = `${fmtDateLong(today)}${nextTxt}`;
 
   let base = 0, max = 0, total = 0, todayM = 0, remain = 0;
   for (const s of SUBJECTS) { const x = st[s.id]; base += x.baseM; max += x.maxM; total += x.total; todayM += x.todayM; remain += x.remain; }
-  const rec = P.L, left = Math.max(0, rec - todayM);
-  const order = SUBJECTS.filter(s => st[s.id].share > 0).sort((a, b) => a.exam.localeCompare(b.exam))
+  const rec = P.L, left = P.fromPlan ? P.left : Math.max(0, rec - todayM);
+  const order = P.fromPlan ? '' : SUBJECTS.filter(s => st[s.id].share > 0).sort((a, b) => a.exam.localeCompare(b.exam))
     .map(s => `<span class="${st[s.id].shareLeft ? '' : 'done'}" style="--c:${s.color}"><span class="dot"></span>${s.name} ${fmt(st[s.id].share)}${st[s.id].shareLeft ? '' : ' ✓'}</span>`).join('<i>→</i>');
   const off = OFF_DAYS.has(today);
   const leftCell = off ? `<div class="stat"><span>오늘</span><b>쉬는 날</b></div>`
@@ -778,18 +888,18 @@ function renderTop(today, P) {
   else if (total < base && S.ui.goalDone) { S.ui.goalDone = false; saveUI(); }
   $('#topBody').innerHTML = `
     <div class="stats">
-      <div class="stat"><span>오늘 권장</span><b>${fmt(rec)}</b></div>
+      <div class="stat"><span>오늘 권장</span><b>${fmt(rec)}</b>${P.fromPlan && P.Lmax > rec ? `<small class="muted">여유되면 ${fmt(P.Lmax)}</small>` : ''}</div>
       <div class="stat"><span>오늘 공부</span><b>${fmt(todayM)}</b></div>
       ${leftCell}
       <div class="stat"><span>남은 기본 목표</span><b>${remain ? fmt(remain) : '달성 ✓'}</b></div>
     </div>
-    ${order ? `<div class="order"><b>오늘 순서</b>${order}</div>` : ''}
+    ${P.fromPlan ? todayPlanCard(today, P) : (order ? `<div class="order"><b>오늘 순서</b>${order}</div>` : '') + (DAY_NOTES[today] ? `<p class="tp-note">${esc(DAY_NOTES[today])}</p>` : '')}
     <div class="total-label"><span>전체 누적 <b>${fmt(total)}</b> / 목표 ${fmt(base)}</span><span class="muted">${pct}%${total > base ? ` · 추가 +${fmt(total - base)}` : ''}</span></div>
     ${race(total, base, max)}
     ${isDawn() ? `<p class="dawn">지금은 새벽 5시 전이라 ${fmtDate(today)} 기록으로 들어가요.</p>` : ''}`;
 }
 
-function renderSubjects(st) {
+function renderSubjects(st, fromPlan) {
   const order = [...SUBJECTS].sort((a, b) => (st[a.id].ended - st[b.id].ended));
   $('#subjList').innerHTML = order.map(s => {
     const x = st[s.id], pct = Math.round(x.total / x.baseM * 100);
@@ -815,7 +925,7 @@ function renderSubjects(st) {
       left = `<span>남은 ${fmt(x.remain)} · 시험까지 공부 ${x.days}일</span>`;
       right = OFF_DAYS.has(todayKey()) ? `<span class="muted">오늘은 쉬는 날</span>`
         : x.share > 0 ? (x.shareLeft > 0 ? `<span class="tl">오늘 ${fmt(x.shareLeft)} 남음</span>` : `<span class="ok">오늘 몫 완료 ✓</span>`)
-        : `<span class="muted">오늘은 다른 과목 먼저</span>`;
+        : `<span class="muted">${fromPlan ? '오늘은 계획 없음' : '오늘은 다른 과목 먼저'}</span>`;
     }
     return `<div class="subj" style="--c:${s.color}">
       <div class="subj-head"><span class="dot"></span><span class="nm">${s.name}</span>${chip}<small class="muted">${fmtDate(s.exam)}</small>${amt}</div>
@@ -826,43 +936,98 @@ function renderSubjects(st) {
   }).join('');
 }
 
-function weekActual(w) {
-  const by = {}; let total = 0;
-  for (const l of Object.values(S.logs)) if (weekOf(l.date) === w) { by[l.sub] = (by[l.sub] || 0) + l.min; total += l.min; }
-  return { by, total };
+/* ---------- 공부 계획 탭 ---------- */
+let planView = 'day', planEdit = false, planEditing = null;   // planEditing: 항목 id 또는 'new:날짜'
+function planDates() {
+  const set = new Set(); for (let d = PLAN_START; d <= PLAN_END; d = addDays(d, 1)) set.add(d);
+  S.meta.plan.forEach(x => set.add(x.date));
+  return [...set].sort();
 }
-let weekView = null;   // null = 이번 주
-function renderWeek(today) {
-  const cur = weekOf(today), w = weekView ? WEEKS[weekView - 1] : cur, act = weekActual(w), isCur = w === cur;
-  $('#wPrev').disabled = w.n === 1; $('#wNext').disabled = w.n === WEEKS.length;
-  const planTotal = Object.values(w.plan).reduce((a, b) => a + b, 0);
-  $('#weekTitle').innerHTML = `<span>${w.n}주차 추천${isCur ? ' <span class="dd today">이번 주</span>' : ''}</span><small class="muted">${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')} · 공부 가능 ${w.days}일</small>`;
-  const rows = SUBJECTS.filter(s => w.plan[s.id] || act.by[s.id]).map(s => {
-    const p = (w.plan[s.id] || 0) * 60, a = act.by[s.id] || 0;
-    return `<div class="wk-row" style="--c:${s.color}"><span class="n"><span class="dot"></span>${s.name}</span>
-      ${bar(a, p || a, p || a, s.color)}<span class="v">${fmt(a)} / ${p ? fmt(p) : '-'}</span></div>`;
+const hrs = m => +(m / 60).toFixed(2);
+function planForm(it, d) {
+  const isNew = !it; it = it || { sub: SUBJECTS.find(s => s.exam > d)?.id || 'cn', date: d, base: 60, max: 60, goal: '' };
+  return `<form class="pform" data-pform="${isNew ? 'new' : esc(it.id)}">
+    <label>과목<select name="sub">${SUBJECTS.map(s => `<option value="${s.id}"${s.id === it.sub ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
+    <label>날짜<input type="date" name="date" value="${it.date}" min="2026-11-20" max="2026-12-31"></label>
+    <label>기본 (시간)<input type="number" name="base" min="0" step="any" inputmode="decimal" value="${hrs(it.base)}"></label>
+    <label>최대 (시간)<input type="number" name="max" min="0" step="any" inputmode="decimal" value="${hrs(it.max)}"></label>
+    <label class="wide">학습 목표<input type="text" name="goal" maxlength="60" value="${esc(it.goal)}" placeholder="예: 9, 13장 1회독"></label>
+    <div class="pform-acts">${isNew ? '' : `<button type="button" class="btn sm danger" data-pdel="${esc(it.id)}">삭제</button>`}<span class="sp"></span><button type="button" class="btn sm ghost" data-pcancel>취소</button><button type="submit" class="btn sm pri">${isNew ? '추가' : '저장'}</button></div>
+  </form>`;
+}
+function renderPlan(today) {
+  document.querySelectorAll('[data-pview]').forEach(b => b.classList.toggle('on', b.dataset.pview === planView));
+  $('#planEditBtn').style.visibility = planView === 'day' ? 'visible' : 'hidden';
+  $('#planEditBtn').textContent = planEdit ? '완료' : '수정하기';
+  $('#planEditBtn').classList.toggle('pri', planEdit);
+  $('#planBody').innerHTML = planView === 'day' ? planDayView(today) : planWeekView(today);
+}
+function planDayView(today) {
+  return planDates().map(d => {
+    const items = planOn(d), exams = SUBJECTS.filter(s => s.exam === d);
+    const b = items.reduce((a, x) => a + x.base, 0), m = items.reduce((a, x) => a + x.max, 0);
+    const past = d < today, isToday = d === today;
+    const act = past || isToday ? studiedRange(d, d).total : 0;
+    const head = `<div class="pday-h"><b>${fmtDate(d)}</b>${isToday ? '<span class="dd today">오늘</span>' : ''}${exams.map(s => `<span class="dd exam" style="--c:${s.color}">${s.name} 시험</span>`).join('')}
+      <span class="sp"></span><span class="pt">${items.length ? `${fmt(b)}${m > b ? `<small> · 여유 ${fmt(m)}</small>` : ''}` : ''}${(past || isToday) && act ? `<small class="act"> · 실제 ${fmt(act)}</small>` : ''}</span></div>`;
+    const rows = items.map(it => {
+      if (planEditing === it.id) return planForm(it, d);
+      const s = SUB[it.sub], a = past || isToday ? studied(d, it.sub) : null;
+      return `<div class="prow${planEdit ? ' editable' : ''}" style="--c:${s.color}"${planEdit ? ` data-pedit="${esc(it.id)}" role="button" tabindex="0"` : ''}><span class="dot"></span>
+        <div class="tp-main"><div><b>${s.name}</b> ${fmt(it.base)}${it.max > it.base ? `<small class="muted"> (여유 ${fmt(it.max)})</small>` : ''}</div>${it.goal ? `<small class="tp-goal">${esc(it.goal)}</small>` : ''}</div>
+        ${a !== null ? `<span class="pact${a >= it.base ? ' ok' : ''}">${a >= it.base ? '✓ ' : ''}실제 ${fmt(a)}</span>` : ''}${planEdit ? '<span class="pen">✎</span>' : ''}</div>`;
+    }).join('');
+    const add = planEdit ? (planEditing === 'new:' + d ? planForm(null, d) : `<button type="button" class="btn sm ghost padd" data-padd="${d}">+ 계획 추가</button>`) : '';
+    const empty = !items.length && !planEdit ? `<div class="prow none">${exams.length ? '시험 보는 날' : '계획 없음'}</div>` : '';
+    return `<div class="pday${past ? ' past' : ''}${isToday ? ' today' : ''}" id="pday-${d}">${head}${DAY_NOTES[d] ? `<div class="pnote">${esc(DAY_NOTES[d])}</div>` : ''}${rows}${empty}${add}</div>`;
+  }).join('') + `<p class="wk-note">못 한 계획은 다음 날로 자동으로 넘어가지 않아요. [수정하기]에서 시간·목표를 바꾸거나 날짜를 바꿔 옮길 수 있어요.</p>`;
+}
+function planWeekView(today) {
+  const sum = (a, b, key) => S.meta.plan.filter(x => x.date >= a && x.date <= b).reduce((t, x) => { t[x.sub] = (t[x.sub] || 0) + x[key]; t._ = (t._ || 0) + x[key]; return t; }, {});
+  const cols = PERIODS.map(p => ({ p, b: sum(p.start, p.end, 'base'), m: sum(p.start, p.end, 'max'), a: studiedRange(p.start, p.end), cur: today >= p.start && today <= p.end }));
+  const cell = (c, id) => { const b = id ? c.b[id] : c.b._, m = id ? c.m[id] : c.m._, a = id ? c.a.by[id] : c.a.total;
+    return `<td class="${c.cur ? 'cur-wk' : ''}">${b ? fmt(b) : '-'}${m && m > (b || 0) ? `<small>여유 ${fmt(m)}</small>` : ''}${a ? `<small class="act">실제 ${fmt(a)}</small>` : ''}</td>`; };
+  const before = studiedRange('2000-01-01', addDays(PLAN_START, -1)).total;
+  const futB = S.meta.plan.filter(x => x.date >= today).reduce((a, x) => a + x.base, 0);
+  const futM = S.meta.plan.filter(x => x.date >= today).reduce((a, x) => a + x.max, 0);
+  let remainB = 0;   // 오늘 시작할 때 남아 있던 기본 목표 (시험 안 끝난 과목)
+  SUBJECTS.forEach(s => { if (s.exam <= today) return; const done = Object.values(S.logs).filter(l => l.sub === s.id && l.date < today).reduce((a, l) => a + l.min, 0); remainB += Math.max(0, S.meta.targets[s.id].base * 60 - done); });
+  const gap = remainB - futB;
+  const cards = cols.map(c => {
+    const rows = SUBJECTS.filter(sb => c.b[sb.id] || c.a.by[sb.id]).map(sb => { const b = c.b[sb.id] || 0, m = c.m[sb.id] || 0, a = c.a.by[sb.id] || 0;
+      return `<div class="pw-row" style="--c:${sb.color}"><span class="dot"></span><span class="nm">${sb.name}</span><span class="v">${b ? fmt(b) : '-'}${m > b ? `<small class="muted"> · 여유 ${fmt(m)}</small>` : ''}</span>${a || today >= c.p.start ? `<span class="pact${b && a >= b ? ' ok' : ''}">실제 ${fmt(a)}</span>` : ''}</div>`; }).join('');
+    return `<div class="pday${c.cur ? ' today' : ''}"><div class="pday-h"><b>${c.p.label}</b>${c.cur ? '<span class="dd today">지금</span>' : ''}<span class="sp"></span><span class="pt">${fmt(c.b._ || 0)}${(c.m._ || 0) > (c.b._ || 0) ? `<small> · 여유 ${fmt(c.m._)}</small>` : ''}${today >= c.p.start ? `<small class="act"> · 실제 ${fmt(c.a.total)}</small>` : ''}</span></div>${rows}</div>`;
   }).join('');
-  $('#weekBody').innerHTML = rows + `<div class="wk-sum"><span>${isCur ? '이번 주' : w.n + '주차'} 공부 <b>${fmt(act.total)}</b></span><span class="muted">추천 ${planTotal}시간 · 일평균 ${fmt(planTotal * 60 / w.days)}</span></div>
-    <p class="wk-note">참고용 추천이에요. 못 채운 시간은 다음 주로 넘어가지 않고, 오늘 권장에만 조용히 반영돼요.</p>
-    <div style="text-align:right;margin-top:8px"><button class="btn ghost sm" id="openPlan" type="button">3주 한눈에 보기</button></div>`;
-  $('#openPlan').onclick = openPlan;
+  return `${cards}
+    <div class="psum"><span>오늘부터 남은 계획 <b>${fmt(futB)}</b> <small class="muted">(여유 ${fmt(futM)})</small></span>
+    <span class="muted">${Math.abs(gap) < 15 ? '남은 목표와 딱 맞아요 ✓' : gap > 0 ? `남은 목표보다 ${fmt(gap)} 적게 잡혀 있어요` : `남은 목표보다 ${fmt(-gap)} 넉넉해요`}</span></div>
+    ${before ? `<p class="wk-note">계획 전(12/4까지) 공부한 ${fmt(before)}은 표에 넣지 않고 전체 누적에만 들어가요.</p>` : ''}
+    <p class="wk-note">날짜별 계획을 고치면 이 표도 자동으로 다시 계산돼요.</p>`;
 }
-function openPlan() {
-  const today = todayKey(), cur = weekOf(today);
-  const acts = WEEKS.map(weekActual);
-  const th = WEEKS.map(w => `<th class="${w === cur ? 'cur-wk' : ''}">${w.n}주차<small>${fmtDate(w.start).replace(/ \(.\)/, '')}~${fmtDate(w.end).replace(/ \(.\)/, '')}</small></th>`).join('');
-  const body = SUBJECTS.map(s => `<tr><td><span style="display:inline-flex;gap:6px;align-items:center;--c:${s.color}"><span class="dot"></span>${s.name}</span></td>${
-    WEEKS.map((w, i) => { const p = w.plan[s.id], a = acts[i].by[s.id] || 0;
-      return `<td class="${w === cur ? 'cur-wk' : ''}">${p ? p + '시간' : '-'}${a ? `<small>실제 ${fmt(a)}</small>` : ''}</td>`; }).join('')}</tr>`).join('');
-  const sum = WEEKS.map((w, i) => { const p = Object.values(w.plan).reduce((a, b) => a + b, 0);
-    return `<td class="${w === cur ? 'cur-wk' : ''}">${p}시간<small>실제 ${fmt(acts[i].total)}</small></td>`; }).join('');
-  const days = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${w.days}일</td>`).join('');
-  const avg = WEEKS.map(w => `<td class="${w === cur ? 'cur-wk' : ''}">${fmt(Object.values(w.plan).reduce((a, b) => a + b, 0) * 60 / w.days)}</td>`).join('');
-  openModal(`<h3>주차별 추천 시간표</h3>
-    <table class="plan"><thead><tr><th>과목</th>${th}</tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td>주간 추천</td>${sum}</tr><tr><td style="font-weight:400">공부 가능 일수</td>${days}</tr><tr><td style="font-weight:400">일평균 추천</td>${avg}</tr></tfoot></table>
-    <p class="wk-note">1주차는 12/3 제외, 3주차는 시험 당일(12/18) 제외. 계획은 참고용이고, 실제 계산은 과목별 남은 시간 기준이에요.</p>
-    <div class="acts"><button class="btn pri" data-close>닫기</button></div>`);
+function savePlanForm(f) {
+  const id = f.dataset.pform, sub = f.sub.value, date = f.date.value, goal = f.goal.value.trim();
+  const base = Math.round((parseFloat(f.base.value) || 0) * 60), max = Math.max(Math.round((parseFloat(f.max.value) || 0) * 60), base);
+  if (!SUB[sub] || !/^\d{4}-\d{2}-\d{2}$/.test(date) || base <= 0) { toast('과목, 날짜, 기본 시간을 확인해 주세요'); return; }
+  const before = JSON.stringify(S.meta.plan);
+  let list = S.meta.plan.filter(x => x.id !== id);
+  const same = list.find(x => x.date === date && x.sub === sub);
+  if (same) { same.base += base; same.max += max; if (goal && !same.goal.includes(goal)) same.goal = same.goal ? `${same.goal} / ${goal}` : goal; }
+  else list.push({ id: id === 'new' ? 'u' + uid() : id, date, sub, base, max, goal });
+  S.meta.plan = list; planEditing = null; commitMeta();
+  toast(same ? `${fmtDate(date)} ${SUB[sub].name} 계획에 합쳤어요` : '계획을 저장했어요', () => { S.meta.plan = JSON.parse(before); commitMeta(); });
+}
+function moveMissed(y) {
+  const today = todayKey(), before = JSON.stringify(S.meta.plan);
+  for (const { it, short } of missedFrom(y)) {
+    const src = S.meta.plan.find(x => x.id === it.id);
+    src.base -= short; src.max = Math.max(src.base, src.max - short);
+    const dst = S.meta.plan.find(x => x.date === today && x.sub === it.sub);
+    if (dst) { dst.base += short; dst.max += short; }
+    else S.meta.plan.push({ id: 'u' + uid(), date: today, sub: it.sub, base: short, max: short, goal: it.goal ? `어제 이어서 · ${it.goal}` : '어제 이어서' });
+  }
+  S.meta.plan = S.meta.plan.filter(x => x.base > 0 || x.date !== y);
+  commitMeta();
+  toast('어제 덜 한 계획을 오늘로 옮겼어요', () => { S.meta.plan = JSON.parse(before); commitMeta(); });
 }
 
 function renderInput(today) {
@@ -895,7 +1060,7 @@ function renderLogs() {
   $('#logList').innerHTML = '<div class="logs-grid">' + dates.map(d => {
     const ls = byDate[d].sort((a, b) => idx[a.sub] - idx[b.sub]);
     const sum = ls.reduce((a, l) => a + l.min, 0);
-    return `<div class="day"><div class="day-h"><span><b>${fmtDate(d)}</b> · ${weekOf(d).n}주차</span><span>합계 <b>${fmt(sum)}</b></span></div>${ls.map(l => {
+    return `<div class="day"><div class="day-h"><span><b>${fmtDate(d)}</b></span><span>합계 <b>${fmt(sum)}</b></span></div>${ls.map(l => {
       const s = SUB[l.sub] || { name: l.sub, color: '#999' };
       if (editing === l.id) {
         return `<form class="log edit" data-editform="${esc(l.id)}" style="--c:${s.color}"><span class="dot"></span><span class="nm">${s.name}</span>
@@ -965,6 +1130,20 @@ document.addEventListener('click', e => {
   if (t.closest('.cat')) { catClick(t.closest('.cat')); return; }
   const fsh = t.closest('.fishy, .sfish'); if (fsh) { fishClick(fsh); return; }
   const tab = t.closest('[data-tab]'); if (tab) { showTab(tab.dataset.tab); return; }
+  if (t.closest('[data-goplan]')) { planView = 'day'; renderPlan(todayKey()); showTab('plan'); return; }
+  const pv = t.closest('[data-pview]'); if (pv) { planView = pv.dataset.pview; planEditing = null; renderPlan(todayKey()); return; }
+  if (t.closest('.pform')) {
+    if (t.closest('[data-pcancel]')) { planEditing = null; renderPlan(todayKey()); }
+    const pd = t.closest('[data-pdel]');
+    if (pd) { const before = JSON.stringify(S.meta.plan), it = S.meta.plan.find(x => x.id === pd.dataset.pdel);
+      S.meta.plan = S.meta.plan.filter(x => x.id !== pd.dataset.pdel); planEditing = null; commitMeta();
+      if (it) toast(`${fmtDate(it.date)} ${SUB[it.sub].name} 계획을 지웠어요`, () => { S.meta.plan = JSON.parse(before); commitMeta(); }); }
+    return;
+  }
+  const pe = t.closest('[data-pedit]'); if (pe) { planEditing = pe.dataset.pedit; renderPlan(todayKey()); return; }
+  const pa = t.closest('[data-padd]'); if (pa) { planEditing = 'new:' + pa.dataset.padd; renderPlan(todayKey()); return; }
+  const mm = t.closest('[data-movemiss]'); if (mm) { moveMissed(mm.dataset.movemiss); return; }
+  const dm = t.closest('[data-dismissmiss]'); if (dm) { S.ui.missDismiss = dm.dataset.dismissmiss; saveUI(); render(); return; }
   const chip = t.closest('[data-sub]'); if (chip) { S.ui.sub = chip.dataset.sub; saveUI(); render(); return; }
   const add = t.closest('[data-add]'); if (add) { addMinutes(S.ui.sub, pickedDate || todayKey(), +add.dataset.add); return; }
   const rdb = t.closest('[data-read]');
@@ -992,6 +1171,7 @@ document.addEventListener('change', e => {
   if (cb) { const tk = S.meta.tasks.find(x => x.id === cb.dataset.task); if (tk) { tk.done = cb.checked; commitMeta(); } }
 });
 document.addEventListener('submit', e => {
+  const pf = e.target.closest('[data-pform]'); if (pf) { e.preventDefault(); savePlanForm(pf); return; }
   const f = e.target.closest('[data-editform]');
   if (f) { e.preventDefault(); const l = S.logs[f.dataset.editform]; editing = null; if (!l) return renderLogs();
     const min = (parseInt(f.h.value) || 0) * 60 + (parseInt(f.m.value) || 0), prev = l.min;
@@ -1017,14 +1197,14 @@ function showTab(name) {
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
   const top = document.querySelector('#tabs').offsetTop; if (window.scrollY > top) window.scrollTo({ top });
+  if (name === 'plan' && planView === 'day') { const el = document.getElementById('pday-' + todayKey()); if (el) setTimeout(() => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }), 50); }
 }
 function setPicked(k) { const today = todayKey(); pickedDate = !k || k === today ? null : k; render(); }
 $('#dateInput').addEventListener('change', e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setPicked(e.target.value); });
 $('#dPrev').onclick = () => setPicked(addDays(pickedDate || todayKey(), -1));
 $('#dNext').onclick = () => setPicked(addDays(pickedDate || todayKey(), 1));
 $('#dToday').onclick = () => setPicked(null);
-$('#wPrev').onclick = () => { weekView = Math.max(1, (weekView || weekOf(todayKey()).n) - 1); render(); };
-$('#wNext').onclick = () => { weekView = Math.min(WEEKS.length, (weekView || weekOf(todayKey()).n) + 1); render(); };
+$('#planEditBtn').onclick = () => { planEdit = !planEdit; planEditing = null; renderPlan(todayKey()); };
 $('#editToggle').onclick = () => {
   editMode = !editMode; editing = null;
   $('#editor').hidden = !editMode;
