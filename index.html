@@ -1054,7 +1054,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.9.3 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.9.4 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -1475,20 +1475,25 @@ function backupBeforeV2() {
   } catch (e) { /* 저장 공간이 부족해도 앱은 계속 동작 */ }
   Store.write(LS_KEYS.schema, 2);
 }
-/** 하루 기준을 새벽 5시로 바꾸기 전 기록 중, 12월 4일 새벽(0~5시)에 마친 공부를 12월 3일로 옮김 (계정 기록도 함께) */
-const DAY_FIX_KEYS = ['2026-12-04'];
+/** 하루 기준을 새벽 5시로 바꾸기 전 기록 옮기기 (계정 기록도 함께)
+   - 12월 5일 새벽(0~5시)에 마친 공부 → 12월 4일
+   - v2.9.3에서 12월 3일로 잘못 옮겼던 12월 4일 새벽 기록 → 다시 12월 4일 */
+const calKey = ms => { const k = kst(ms); return `${k.y}-${pad(k.m)}-${pad(k.d)}`; };   // 밤 12시 기준 날짜
+const DAY_MOVES = [
+  ['2026-12-03', '2026-12-04', r => calKey(r.completedAt) === '2026-12-04'],
+  ['2026-12-05', '2026-12-04', r => dateKey(r.completedAt) === '2026-12-04']
+];
 function fixDayKeys(map) {
   let moved = 0;
-  DAY_FIX_KEYS.forEach(k => {
-    const list = map[k]; if (!Array.isArray(list)) return;
+  DAY_MOVES.forEach(([from, to, pick]) => {
+    const list = map[from]; if (!Array.isArray(list)) return;
     const keep = [];
     list.forEach(r => {
-      const nk = r && r.completedAt ? dateKey(r.completedAt) : k;
-      if (nk === k) { keep.push(r); return; }
-      (map[nk] = map[nk] || []).push(r); map[nk].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0));
-      Cloud.putRecord(r); moved++;   // 계정에는 새 날짜로 다시 저장
+      if (!r || !r.completedAt || !pick(r)) { keep.push(r); return; }
+      (map[to] = map[to] || []).push(r); map[to].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0));
+      Cloud.putRecord(r, to); moved++;
     });
-    if (keep.length) map[k] = keep; else delete map[k];
+    if (keep.length) map[from] = keep; else delete map[from];
   });
   return moved;
 }
@@ -1712,7 +1717,7 @@ function addRecord(rec) {
   (state.records[key] = state.records[key] || []).push(rec);
   state.records[key].sort((a, b) => a.completedAt - b.completedAt);
   saveRecords();
-  Cloud.putRecord(rec);
+  Cloud.putRecord(rec, key);
   return true;
 }
 function deleteRecord(key, id) {
@@ -1729,7 +1734,7 @@ function updateRecord(id, patch) {
     if (!r) continue;
     for (const f in patch) { if (patch[f]) r[f] = patch[f]; else delete r[f]; }
     saveRecords();
-    Cloud.putRecord(r);
+    Cloud.putRecord(r, k);
     return true;
   }
   return false;
@@ -4289,6 +4294,8 @@ function init() {
          (완성 보상 'earn_타이머id', 휴식 보상 'rest_휴식id' 처럼 id가 정해져 있어서
           두 기기가 동시에 완료해도 코인이 두 번 들어오지 않습니다)
    ========================================================= */
+/** 기록이 들어 있는 날 (이 기기 기준) */
+const recordDay = id => Object.keys(state.records || {}).find(k => (state.records[k] || []).some(x => x && x.id === id));
 const Cloud = {
   api: null, user: null, status: 'loading', reason: '', error: '',
   get on() { return !!(this.api && this.user); },
@@ -4304,12 +4311,12 @@ const Cloud = {
   },
   run(op) {
     const a = this.api;
-    if (op.k === 'timer') a.pushTimer(op.t); else if (op.k === 'rec') a.putRecord(op.r);
+    if (op.k === 'timer') a.pushTimer(op.t); else if (op.k === 'rec') a.putRecord(op.r, op.day);
     else if (op.k === 'del') a.deleteRecords(op.ids); else if (op.k === 'led') a.ledger(op.id, op.e);
   },
   flush() { const q = Store.read(LS_KEYS.outbox, []) || []; Store.remove(LS_KEYS.outbox); q.forEach(op => this.run(op)); return q.length; },
   pushTimer(t) { this.send({ k: 'timer', t: t || null }); },
-  putRecord(r) { this.send({ k: 'rec', r }); },
+  putRecord(r, day) { this.send({ k: 'rec', r, day: day || recordDay(r.id) || dateKey(r.completedAt) }); },
   deleteRecords(ids) { if (ids.length) this.send({ k: 'del', ids }); },
   ledger(id, e) { if (!emptyDiff(e)) this.send({ k: 'led', id, e }); },
   set(patch) { Object.assign(this, patch); renderAccount(); }
@@ -4582,7 +4589,7 @@ function start(app, A, F) {
       location.reload();
     },
     pushTimer: t => F.setDoc(userDoc(), { timer: t ? clean(t) : null, by: DEVICE, updatedAt: F.serverTimestamp() }, { merge: true }).catch(fail),
-    putRecord: r => F.setDoc(sub('records', r.id), { ...clean(r), date: SG.dateKey(r.completedAt) }).catch(fail),
+    putRecord: (r, day) => F.setDoc(sub('records', r.id), { ...clean(r), date: day || SG.dateKey(r.completedAt) }).catch(fail),
     deleteRecords(ids) {
       for (let i = 0; i < ids.length; i += 400) {
         const b = F.writeBatch(db);
@@ -4596,10 +4603,10 @@ function start(app, A, F) {
   /** 로그인 전 이 기기에서 쌓은 기록을 계정으로 옮김 (처음 한 번) */
   function importGuest() {
     const L = SG.localData();
-    const recs = Object.values(L.records || {}).flat().filter(r => r && r.id);
+    const recs = Object.entries(L.records || {}).flatMap(([day, list]) => (list || []).filter(r => r && r.id).map(r => [day, r]));
     for (let i = 0; i < recs.length; i += 400) {
       const b = F.writeBatch(db);
-      recs.slice(i, i + 400).forEach(r => b.set(sub('records', r.id), { ...clean(r), date: SG.dateKey(r.completedAt) }));
+      recs.slice(i, i + 400).forEach(([day, r]) => b.set(sub('records', r.id), { ...clean(r), date: day }));
       b.commit().catch(fail);
     }
     const w = L.wallet || {};
