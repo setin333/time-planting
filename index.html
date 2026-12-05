@@ -1054,7 +1054,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.9.2 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.9.3 · 2026.12.05</span>
         </p>
       </aside>
 
@@ -1475,10 +1475,28 @@ function backupBeforeV2() {
   } catch (e) { /* 저장 공간이 부족해도 앱은 계속 동작 */ }
   Store.write(LS_KEYS.schema, 2);
 }
+/** 하루 기준을 새벽 5시로 바꾸기 전 기록 중, 12월 4일 새벽(0~5시)에 마친 공부를 12월 3일로 옮김 (계정 기록도 함께) */
+const DAY_FIX_KEYS = ['2026-12-04'];
+function fixDayKeys(map) {
+  let moved = 0;
+  DAY_FIX_KEYS.forEach(k => {
+    const list = map[k]; if (!Array.isArray(list)) return;
+    const keep = [];
+    list.forEach(r => {
+      const nk = r && r.completedAt ? dateKey(r.completedAt) : k;
+      if (nk === k) { keep.push(r); return; }
+      (map[nk] = map[nk] || []).push(r); map[nk].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0));
+      Cloud.putRecord(r); moved++;   // 계정에는 새 날짜로 다시 저장
+    });
+    if (keep.length) map[k] = keep; else delete map[k];
+  });
+  return moved;
+}
 function loadAll() {
   backupBeforeV2();
   const rec = Store.read(LS_KEYS.records, {});
   state.records = (rec && typeof rec === 'object' && !Array.isArray(rec)) ? rec : {};
+  if (fixDayKeys(state.records)) saveRecords();
   // 지갑이 처음 생길 때: 이전 버전에서 키운 식물만큼 코인을 지급
   if (Store.read(LS_KEYS.wallet, null) === null) {
     let sum = 0;
@@ -4335,6 +4353,7 @@ function markCloudLoaded(part) {
 }
 function cloudApplyRecords(map) {
   markCloudLoaded('rec');
+  fixDayKeys(map);
   state.records = map;
   Store.write(LS_KEYS.records, map);
   refreshAll();
