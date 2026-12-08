@@ -1099,7 +1099,7 @@ button{font-family:inherit;color:inherit;touch-action:manipulation}
         <p class="tip-text">
           <span class="desk-only"><span class="kbd">Space</span> 시작 · 일시정지 · 재개 (공부 · 휴식 화면)<br></span>
           새로고침하거나 창을 닫아도 타이머는 실제 시간 기준으로 이어져요.<br>
-          <span class="app-version">나의 공부 정원 v2.10.0 · 2026.12.05</span>
+          <span class="app-version">나의 공부 정원 v2.10.1 · 2026.12.08</span>
         </p>
       </aside>
 
@@ -1761,6 +1761,16 @@ function rollHarvest(type, id, boosts, startedAt) {
   const refund = !!(boosts && boosts.water && boosts.nutrient);   // 예전 버전에서 영양제와 물을 둘 다 준 경우
   const rare = !!RARE[type] && seededRandom(id + ':rare')() < RARE_P * (boosts && boosts.star ? ITEMS.star.mult : 1);   // 코인 운과는 따로 정함 · 별빛 가루면 2배
   return { base, luck, bonus, water, refund, rare, total: base + bonus + water };
+}
+/** 천장 (따로 표시 안 함): 같은 식물을 최근 7일 안에 희귀 없이 29번 키웠으면 30번째는 희귀 확정 */
+const PITY_N = 30, PITY_MS = 7 * 86400000;
+function pityCount(type, at = Date.now()) {
+  const recs = Store.read(LS_KEYS.records, null) || state.records || {};
+  const list = Object.values(recs).flat()
+    .filter(r => r && r.type === type && r.completedAt && r.completedAt < at && at - r.completedAt <= PITY_MS)
+    .sort((a, b) => a.completedAt - b.completedAt);
+  let n = 0; list.forEach(r => { n = r.rare ? 0 : n + 1; });   // 마지막 희귀 이후 횟수
+  return n;
 }
 function coinsFor(type, boosts, id) { return rollHarvest(type, id || '', boosts).total; }
 
@@ -2748,6 +2758,7 @@ function finishStudy(t) {
   const end = t.status === 'running' ? timerEnd(t) : Date.now();
   const boosts = { nutrient: !!(t.boosts && t.boosts.nutrient), water: !!(t.boosts && t.boosts.water), star: !!(t.boosts && t.boosts.star) };
   const h = rollHarvest(t.type, t.id, boosts, t.startedAt);
+  if (!h.rare && RARE[t.type] && pityCount(t.type, end) >= PITY_N - 1) h.rare = true;   // 천장
   h.min = Math.round(t.durationMs / 60000) || 0;
   const gift = giftFor(t.type, t.id, t.startedAt);
   const rec = { id: t.id, type: t.type, startedAt: t.startedAt, completedAt: end, minutes: Math.round(t.durationMs / 60000) || PLANTS[t.type].minutes,
@@ -2856,6 +2867,8 @@ function timerEndedElsewhere(prev) {
     return;
   }
   const h = rollHarvest(prev.type, prev.id, prev.boosts, prev.startedAt);
+  const saved = Object.values(state.records || {}).flat().find(r => r && r.id === prev.id);
+  if (saved) h.rare = !!saved.rare;   // 저장된 기록 기준 (천장 포함)
   h.min = Math.round(prev.durationMs / 60000) || 0;
   h.sr = seasonReward(prev.type, prev.startedAt);
   state.done = { type: prev.type, at: end, rare: h.rare };
@@ -4211,11 +4224,11 @@ function devBody() {
     return `<div class="dev-prev"><div class="dev-art" id="devArt"></div><div class="dev-ctl">
         <b id="devName"></b><label>성장 <input id="devP" type="range" min="0" max="100" value="${Math.round(devP * 100)}"> <span id="devPv"></span></label>
         <label><input id="devRare" type="checkbox"${devRare ? ' checked' : ''}> 희귀 모습</label></div></div>
-      <div class="dev-scroll"><table class="dev-t list"><thead><tr><th>No</th><th>이름</th><th>시간</th><th>가격</th><th>보상</th><th>계절</th><th>희귀</th></tr></thead><tbody>
+      <div class="dev-scroll"><table class="dev-t list"><thead><tr><th>No</th><th>이름</th><th>시간</th><th>가격</th><th>보상</th><th>계절</th><th>희귀</th><th>천장</th></tr></thead><tbody>
       ${ORDER.map((t, i) => { const P = PLANTS[t], rw = rewardOf(t);
         return `<tr data-devplant="${t}" class="${t === devPlant ? 'on' : ''}"><td>${String(i + 1).padStart(2, '0')}</td><td>${P.name}<small> ${t}</small></td><td>${P.minutes}분</td>
           <td>${P.base ? '기본' : P.price || '-'}</td><td>${rw.coins}${rw.sc ? ` + 계절 ${rw.sc}` : ''}${P.gift ? ' + 물' : ''}</td>
-          <td>${isSeasonal(t) ? `${P.year} ${SEASONS[P.season].name}${asSeasonal(t) ? ' (지금)' : ''}` : '-'}</td><td>${RARE[t] ? RARE[t].name : '-'}</td></tr>`; }).join('')}
+          <td>${isSeasonal(t) ? `${P.year} ${SEASONS[P.season].name}${asSeasonal(t) ? ' (지금)' : ''}` : '-'}</td><td>${RARE[t] ? RARE[t].name : '-'}</td><td>${RARE[t] ? `${pityCount(t)}/${PITY_N - 1}` : '-'}</td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
   if (devTab === 'eggs') {
