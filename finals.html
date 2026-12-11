@@ -160,6 +160,9 @@ small{font-size:12.5px}
 .pday{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin-top:10px}
 .pday.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
 .pday.past{opacity:.6}
+.pday.folded{padding:7px 14px;margin-top:6px}
+.pday-h.fold{cursor:pointer}
+.pday-h .caret{color:var(--muted);font-size:11px;width:10px}
 .pday-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
 .pday-h .pt{font-size:13px;font-weight:700}
 .pday-h .pt small{font-weight:400;color:var(--muted)}
@@ -937,7 +940,8 @@ function renderSubjects(st, fromPlan) {
 }
 
 /* ---------- 공부 계획 탭 ---------- */
-let planView = 'day', planEdit = false, planEditing = null;   // planEditing: 항목 id 또는 'new:날짜'
+let planView = 'day', planEdit = false, planEditing = null;
+const planOpen = new Set();   // 펼쳐 본 지난 날짜   // planEditing: 항목 id 또는 'new:날짜'
 function planDates() {
   const set = new Set(); for (let d = PLAN_START; d <= PLAN_END; d = addDays(d, 1)) set.add(d);
   S.meta.plan.forEach(x => set.add(x.date));
@@ -968,8 +972,10 @@ function planDayView(today) {
     const b = items.reduce((a, x) => a + x.base, 0), m = items.reduce((a, x) => a + x.max, 0);
     const past = d < today, isToday = d === today;
     const act = past || isToday ? studiedRange(d, d).total : 0;
-    const head = `<div class="pday-h"><b>${fmtDate(d)}</b>${isToday ? '<span class="dd today">오늘</span>' : ''}${exams.map(s => `<span class="dd exam" style="--c:${s.color}">${s.name} 시험</span>`).join('')}
+    const folded = past && !planOpen.has(d);
+    const head = `<div class="pday-h${past ? ' fold' : ''}"${past ? ` data-pfold="${d}" role="button" tabindex="0" aria-expanded="${!folded}"` : ''}>${past ? `<span class="caret">${folded ? '▸' : '▾'}</span>` : ''}<b>${fmtDate(d)}</b>${isToday ? '<span class="dd today">오늘</span>' : ''}${exams.map(s => `<span class="dd exam" style="--c:${s.color}">${s.name} 시험</span>`).join('')}
       <span class="sp"></span><span class="pt">${items.length ? `${fmt(b)}${m > b ? `<small> · 여유 ${fmt(m)}</small>` : ''}` : ''}${(past || isToday) && act ? `<small class="act"> · 실제 ${fmt(act)}</small>` : ''}</span></div>`;
+    if (folded) return `<div class="pday past folded" id="pday-${d}">${head}</div>`;
     const rows = items.map(it => {
       if (planEditing === it.id) return planForm(it, d);
       const s = SUB[it.sub], a = past || isToday ? studied(d, it.sub) : null;
@@ -1140,6 +1146,7 @@ document.addEventListener('click', e => {
       if (it) toast(`${fmtDate(it.date)} ${SUB[it.sub].name} 계획을 지웠어요`, () => { S.meta.plan = JSON.parse(before); commitMeta(); }); }
     return;
   }
+  const pf2 = t.closest('[data-pfold]'); if (pf2) { const d = pf2.dataset.pfold; planOpen.has(d) ? planOpen.delete(d) : planOpen.add(d); renderPlan(todayKey()); return; }
   const pe = t.closest('[data-pedit]'); if (pe) { planEditing = pe.dataset.pedit; renderPlan(todayKey()); return; }
   const pa = t.closest('[data-padd]'); if (pa) { planEditing = 'new:' + pa.dataset.padd; renderPlan(todayKey()); return; }
   const mm = t.closest('[data-movemiss]'); if (mm) { moveMissed(mm.dataset.movemiss); return; }
